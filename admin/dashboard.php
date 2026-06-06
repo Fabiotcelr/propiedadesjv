@@ -57,12 +57,11 @@ require __DIR__ . '/includes/layout-header.php';
             <?= e($usuario['nombre']) ?> · <?= e(adminEtiquetaRol()) ?> · <?= e($usuario['email']) ?>
         </p>
     </div>
+    <?php if ($esAdmin): ?>
     <div class="btn-group">
-        <a href="cambiar-password.php" class="btn btn--ghost">Cambiar contraseña</a>
-        <?php if ($esAdmin): ?>
-            <a href="nueva-propiedad.php" class="btn btn--gold">+ Nueva propiedad</a>
-        <?php endif; ?>
+        <a href="nueva-propiedad.php" class="btn btn--gold">+ Nueva propiedad</a>
     </div>
+    <?php endif; ?>
 </div>
 
 <div class="metrics-grid">

@@ -161,10 +161,6 @@ body.admin-body {
     color: var(--gold);
 }
 
-.admin-topbar__pwd {
-    flex-shrink: 0;
-}
-
 .admin-content {
     flex: 1;
     padding: 1.75rem 1.5rem 2.5rem;

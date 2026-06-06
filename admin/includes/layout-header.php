@@ -78,7 +78,6 @@ $adminRolEtiqueta = adminEtiquetaRol($adminRol);
                     <span>Hola, <strong><?= e($adminNombre) ?></strong></span>
                     <span class="admin-topbar__role"><?= e($adminRolEtiqueta) ?></span>
                 </div>
-                <a href="cambiar-password.php" class="btn btn--ghost btn--sm admin-topbar__pwd">Cambiar contraseña</a>
             </div>
         </header>
         <div class="admin-content">
