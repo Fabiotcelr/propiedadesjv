@@ -1,0 +1,149 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Autentica contra la tabla `usuarios`.
+ * La contraseña debe estar guardada con password_hash() (bcrypt).
+ *
+ * @return array{id:int,nombre:string,email:string,rol:string,acceso_panel:int}|null
+ */
+function autenticar_usuario(mysqli $conn, string $email, string $password): ?array
+{
+    $stmt = $conn->prepare(
+        'SELECT id, nombre, email, password, rol, acceso_panel FROM usuarios WHERE email = ? LIMIT 1'
+    );
+
+    if ($stmt === false) {
+        throw new RuntimeException($conn->error);
+    }
+
+    $stmt->bind_param('s', $email);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result->fetch_assoc();
+    $stmt->close();
+
+    if (!$user || !password_verify($password, $user['password'])) {
+        return null;
+    }
+
+    unset($user['password']);
+
+    if (!isset($user['rol'])) {
+        $user['rol'] = 'admin';
+    }
+    if (!isset($user['acceso_panel'])) {
+        $user['acceso_panel'] = ($user['rol'] === 'admin') ? 1 : 0;
+    }
+
+    $user['acceso_panel'] = (int) $user['acceso_panel'];
+
+    return $user;
+}
+
+/** ¿Puede iniciar sesión en /admin? */
+function usuarioPuedeAccederPanel(array $user): bool
+{
+    $rol = (string) ($user['rol'] ?? 'agente');
+
+    if ($rol === 'admin') {
+        return true;
+    }
+
+    return $rol === 'agente' && (int) ($user['acceso_panel'] ?? 0) === 1;
+}
+
+function usuarioEmailExiste(mysqli $conn, string $email): bool
+{
+    $stmt = $conn->prepare('SELECT id FROM usuarios WHERE email = ? LIMIT 1');
+    if ($stmt === false) {
+        return false;
+    }
+    $stmt->bind_param('s', $email);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    return (bool) $row;
+}
+
+/**
+ * Registro público: siempre rol agente, sin acceso al panel.
+ *
+ * @return array{ok:bool,error?:string}
+ */
+function registrarUsuarioPublico(mysqli $conn, string $nombre, string $email, string $password): array
+{
+    $nombre = trim($nombre);
+    $email = trim($email);
+
+    if ($nombre === '' || strlen($nombre) < 2) {
+        return ['ok' => false, 'error' => 'Indica tu nombre completo.'];
+    }
+    if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return ['ok' => false, 'error' => 'Indica un correo válido.'];
+    }
+    if (strlen($password) < 8) {
+        return ['ok' => false, 'error' => 'La contraseña debe tener al menos 8 caracteres.'];
+    }
+    if (usuarioEmailExiste($conn, $email)) {
+        return ['ok' => false, 'error' => 'Ese correo ya está registrado.'];
+    }
+
+    $hash = password_hash($password, PASSWORD_DEFAULT);
+
+    try {
+        $stmt = $conn->prepare(
+            'INSERT INTO usuarios (nombre, email, rol, acceso_panel, password) VALUES (?, ?, ?, 0, ?)'
+        );
+        if ($stmt === false) {
+            return ['ok' => false, 'error' => 'No se pudo registrar. ¿Ejecutaste las migraciones SQL?'];
+        }
+        $rol = 'agente';
+        $stmt->bind_param('ssss', $nombre, $email, $rol, $hash);
+        $ok = $stmt->execute();
+        $stmt->close();
+
+        return $ok ? ['ok' => true] : ['ok' => false, 'error' => 'No se pudo completar el registro.'];
+    } catch (Throwable $e) {
+        return ['ok' => false, 'error' => 'Error al registrar. Verifica la tabla usuarios.'];
+    }
+}
+
+/**
+ * @return array{ok:bool,error?:string}
+ */
+function cambiarPasswordUsuario(mysqli $conn, int $userId, string $actual, string $nueva, string $confirmar): array
+{
+    if (strlen($nueva) < 8) {
+        return ['ok' => false, 'error' => 'La nueva contraseña debe tener al menos 8 caracteres.'];
+    }
+    if ($nueva !== $confirmar) {
+        return ['ok' => false, 'error' => 'La nueva contraseña y la confirmación no coinciden.'];
+    }
+
+    $stmt = $conn->prepare('SELECT password FROM usuarios WHERE id = ? LIMIT 1');
+    if ($stmt === false) {
+        return ['ok' => false, 'error' => 'No se pudo verificar la contraseña actual.'];
+    }
+    $stmt->bind_param('i', $userId);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    if (!$row || !password_verify($actual, $row['password'])) {
+        return ['ok' => false, 'error' => 'La contraseña actual no es correcta.'];
+    }
+
+    $hash = password_hash($nueva, PASSWORD_DEFAULT);
+    $upd = $conn->prepare('UPDATE usuarios SET password = ? WHERE id = ?');
+    if ($upd === false) {
+        return ['ok' => false, 'error' => 'No se pudo actualizar la contraseña.'];
+    }
+    $upd->bind_param('si', $hash, $userId);
+    $ok = $upd->execute();
+    $upd->close();
+
+    return $ok ? ['ok' => true] : ['ok' => false, 'error' => 'No se pudo guardar la nueva contraseña.'];
+}

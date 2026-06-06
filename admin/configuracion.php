@@ -1,0 +1,78 @@
+<?php
+require_once __DIR__ . '/includes/bootstrap.php';
+adminRequireAdmin();
+
+$pageTitle = 'Configuración del sitio';
+$navActive = 'configuracion';
+$mensaje = null;
+$error = null;
+
+$cfg = siteConfigValores();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && adminVerifyCsrf()) {
+    $result = adminGuardarSiteConfig($conn, $_POST);
+    if ($result['ok']) {
+        $mensaje = 'Correo y WhatsApp actualizados. Los cambios ya se ven en la web pública.';
+        $cfg = siteConfigValores();
+    } else {
+        $error = $result['error'] ?? 'No se pudo guardar.';
+        $cfg = [
+            'contact_email' => trim($_POST['contact_email'] ?? ''),
+            'contact_whatsapp' => preg_replace('/\D+/', '', (string) ($_POST['contact_whatsapp'] ?? '')),
+            'contact_phone_display' => trim($_POST['contact_phone_display'] ?? ''),
+        ];
+    }
+}
+
+require __DIR__ . '/includes/layout-header.php';
+?>
+
+<div class="admin-page-head">
+    <div>
+        <h1>Configuración del sitio</h1>
+        <p>Correo y WhatsApp que aparecen en el pie de página, contacto, botón flotante y fichas de propiedad</p>
+    </div>
+</div>
+
+<?php if ($mensaje): ?><div class="alert alert--ok"><?= e($mensaje) ?></div><?php endif; ?>
+<?php if ($error): ?><div class="alert alert--err"><?= e($error) ?></div><?php endif; ?>
+
+<div class="admin-card" style="max-width:520px">
+    <h2 class="admin-card__title">Contacto público</h2>
+    <form method="post" class="form-row" style="display:flex;flex-direction:column;gap:0">
+        <input type="hidden" name="csrf" value="<?= e(adminCsrfToken()) ?>">
+        <div class="form-field">
+            <label for="contact_email">Correo electrónico *</label>
+            <input type="email" id="contact_email" name="contact_email" required
+                   value="<?= e($cfg['contact_email']) ?>" placeholder="hola@inmobiliariajv.com">
+            <p class="admin-hint">Footer, página de contacto y enlaces mailto:</p>
+        </div>
+        <div class="form-field">
+            <label for="contact_whatsapp">WhatsApp (solo dígitos) *</label>
+            <input type="text" id="contact_whatsapp" name="contact_whatsapp" required
+                   inputmode="numeric" pattern="[0-9]{10,15}"
+                   value="<?= e($cfg['contact_whatsapp']) ?>" placeholder="573001234567">
+            <p class="admin-hint">Usado en wa.me, botón flotante y «WhatsApp directo» en propiedades.</p>
+        </div>
+        <div class="form-field">
+            <label for="contact_phone_display">Teléfono visible (opcional)</label>
+            <input type="text" id="contact_phone_display" name="contact_phone_display"
+                   value="<?= e($cfg['contact_phone_display']) ?>" placeholder="+57 300 123 4567">
+            <p class="admin-hint">Texto que ve el usuario. Si lo dejas vacío, se genera desde el número de WhatsApp.</p>
+        </div>
+        <div class="form-actions" style="margin-top:1rem">
+            <button type="submit" class="btn btn--gold">Guardar configuración</button>
+        </div>
+    </form>
+</div>
+
+<div class="admin-card" style="max-width:520px;margin-top:1.25rem">
+    <h2 class="admin-card__title">Vista previa</h2>
+    <ul class="admin-hint" style="margin:0;padding-left:1.1rem;line-height:1.8">
+        <li>Email: <a href="mailto:<?= e(siteEmail()) ?>"><?= e(siteEmail()) ?></a></li>
+        <li>Teléfono: <?= e(sitePhone()) ?></li>
+        <li>WhatsApp: <a href="<?= e(whatsappLink(null)) ?>" target="_blank" rel="noopener">Abrir chat</a></li>
+    </ul>
+</div>
+
+<?php require __DIR__ . '/includes/layout-footer.php'; ?>
