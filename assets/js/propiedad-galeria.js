@@ -1,5 +1,5 @@
 /**
- * Galería de propiedad — carrusel, lightbox, swipe
+ * Galería de propiedad — carrusel, lightbox, swipe táctil
  */
 (function () {
     'use strict';
@@ -9,6 +9,7 @@
         return;
     }
 
+    var stage = gallery.querySelector('.prop-gallery__stage');
     var track = document.getElementById('prop-gallery-track');
     var viewport = document.getElementById('prop-gallery-viewport');
     var counterEl = document.getElementById('prop-gallery-counter');
@@ -51,6 +52,12 @@
 
     function updateUI() {
         index = clampIndex(index);
+        if (track) {
+            track.style.transition = '';
+        }
+        if (lbTrack) {
+            lbTrack.style.transition = '';
+        }
         setTransform(track, index);
         setTransform(lbTrack, index);
 
@@ -142,18 +149,6 @@
     if (btnOpen) {
         btnOpen.addEventListener('click', openLightbox);
     }
-    if (viewport) {
-        viewport.addEventListener('click', function (e) {
-            if (e.target.closest('.prop-gallery__nav')) {
-                return;
-            }
-            if (didSwipe) {
-                didSwipe = false;
-                return;
-            }
-            openLightbox();
-        });
-    }
     if (lbClose) {
         lbClose.addEventListener('click', closeLightbox);
     }
@@ -193,75 +188,171 @@
         }
     });
 
-    function bindSwipe(el) {
-        if (!el || total <= 1) {
+    function bindSwipe(surface, trackEl, onTap) {
+        if (!surface || !trackEl || total <= 1) {
             return;
         }
+
         var startX = 0;
-        var dragging = false;
-        var threshold = 50;
+        var startY = 0;
+        var active = false;
+        var isHorizontal = null;
+        var moved = false;
+        var threshold = 36;
 
-        el.addEventListener('touchstart', function (e) {
-            startX = e.touches[0].clientX;
-            dragging = true;
-        }, { passive: true });
+        function baseOffset() {
+            return -index * 100;
+        }
 
-        el.addEventListener('touchend', function (e) {
-            if (!dragging) {
-                return;
-            }
-            var endX = e.changedTouches[0].clientX;
-            var diff = endX - startX;
-            dragging = false;
-            if (Math.abs(diff) < threshold) {
-                return;
-            }
-            didSwipe = true;
-            if (diff < 0) {
-                goNext();
+        function setDragOffset(percent) {
+            trackEl.style.transition = 'none';
+            trackEl.style.transform = 'translate3d(' + percent + '%, 0, 0)';
+        }
+
+        function finishDrag(diff) {
+            trackEl.style.transition = '';
+            if (Math.abs(diff) >= threshold) {
+                didSwipe = true;
+                if (diff < 0) {
+                    goNext();
+                } else {
+                    goPrev();
+                }
             } else {
-                goPrev();
+                updateUI();
             }
-        }, { passive: true });
+        }
 
-        el.addEventListener('mousedown', function (e) {
-            if (e.button !== 0) {
+        function pointerDown(clientX, clientY) {
+            startX = clientX;
+            startY = clientY;
+            active = true;
+            isHorizontal = null;
+            moved = false;
+            didSwipe = false;
+        }
+
+        function pointerMove(clientX, clientY, preventDefaultFn) {
+            if (!active) {
                 return;
             }
-            startX = e.clientX;
-            dragging = true;
-            el.classList.add('is-dragging');
+
+            var diffX = clientX - startX;
+            var diffY = clientY - startY;
+
+            if (isHorizontal === null) {
+                if (Math.abs(diffX) > 6 || Math.abs(diffY) > 6) {
+                    isHorizontal = Math.abs(diffX) > Math.abs(diffY);
+                }
+            }
+
+            if (!isHorizontal) {
+                return;
+            }
+
+            moved = true;
+            didSwipe = true;
+            if (preventDefaultFn) {
+                preventDefaultFn();
+            }
+
+            var width = surface.clientWidth || viewport.clientWidth || 1;
+            var dragPercent = (diffX / width) * 100;
+            var next = baseOffset() + dragPercent;
+            var min = -(total - 1) * 100;
+            var max = 0;
+
+            if (next > max) {
+                next = max + (next - max) * 0.35;
+            } else if (next < min) {
+                next = min + (next - min) * 0.35;
+            }
+
+            setDragOffset(next);
+            surface.classList.add('is-dragging');
+        }
+
+        function pointerUp(clientX, clientY) {
+            if (!active) {
+                return;
+            }
+
+            var diffX = clientX - startX;
+            var diffY = clientY - startY;
+            active = false;
+            surface.classList.remove('is-dragging');
+
+            if (isHorizontal) {
+                finishDrag(diffX);
+            } else if (!moved && Math.abs(diffX) < 10 && Math.abs(diffY) < 10 && onTap) {
+                onTap();
+            } else {
+                updateUI();
+            }
+
+            isHorizontal = null;
+        }
+
+        surface.addEventListener('touchstart', function (e) {
+            if (e.touches.length !== 1 || e.target.closest('.prop-gallery__nav')) {
+                return;
+            }
+            pointerDown(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+
+        surface.addEventListener('touchmove', function (e) {
+            if (!active || e.touches.length !== 1) {
+                return;
+            }
+            pointerMove(e.touches[0].clientX, e.touches[0].clientY, function () {
+                if (e.cancelable) {
+                    e.preventDefault();
+                }
+            });
+        }, { passive: false });
+
+        surface.addEventListener('touchend', function (e) {
+            if (e.target.closest('.prop-gallery__nav')) {
+                return;
+            }
+            pointerUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        }, { passive: true });
+
+        surface.addEventListener('touchcancel', function () {
+            active = false;
+            isHorizontal = null;
+            surface.classList.remove('is-dragging');
+            updateUI();
+        }, { passive: true });
+
+        surface.addEventListener('mousedown', function (e) {
+            if (e.button !== 0 || e.target.closest('.prop-gallery__nav')) {
+                return;
+            }
+            pointerDown(e.clientX, e.clientY);
+            surface.classList.add('is-dragging');
             e.preventDefault();
         });
 
         window.addEventListener('mousemove', function (e) {
-            if (!dragging) {
+            if (!active) {
                 return;
             }
-            e.preventDefault();
+            pointerMove(e.clientX, e.clientY, function () {
+                e.preventDefault();
+            });
         });
 
         window.addEventListener('mouseup', function (e) {
-            if (!dragging) {
+            if (!active) {
                 return;
             }
-            dragging = false;
-            el.classList.remove('is-dragging');
-            var diff = e.clientX - startX;
-            if (Math.abs(diff) < threshold) {
-                return;
-            }
-            didSwipe = true;
-            if (diff < 0) {
-                goNext();
-            } else {
-                goPrev();
-            }
+            pointerUp(e.clientX, e.clientY);
         });
     }
 
-    bindSwipe(viewport);
-    bindSwipe(lbViewport);
+    bindSwipe(stage || gallery, track, openLightbox);
+    bindSwipe(lbViewport, lbTrack, null);
 
     updateUI();
 })();
