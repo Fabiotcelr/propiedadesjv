@@ -98,11 +98,14 @@
         }
 
         if (!areaTotalOk()) {
-            errors.area_total_m2 = 'El área total (m²) es obligatoria y debe ser mayor a 0.';
+            errors.area_total_m2 = 'El área total es obligatoria y debe ser mayor a 0.';
         }
 
         if (!coordsOk()) {
-            errors.ubicacion = 'Haz clic en el mapa para marcar la ubicación del inmueble.';
+            var ciudadOk = ciudad && trim(ciudad.value) !== '';
+            if (!ciudadOk) {
+                errors.ubicacion = 'Selecciona una ciudad o marca la ubicación en el mapa.';
+            }
         }
 
         if (esNueva && contarFotos() < 2) {
@@ -292,5 +295,17 @@
         if (topBanner) {
             topBanner.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
+    }
+
+    var unidadSelect = el('unidad_area');
+    if (unidadSelect) {
+        function syncUnidadLabels() {
+            var unit = unidadSelect.value === 'hectareas' ? 'ha' : 'm²';
+            form.querySelectorAll('.area-unit-label').forEach(function (node) {
+                node.textContent = unit;
+            });
+        }
+        unidadSelect.addEventListener('change', syncUnidadLabels);
+        syncUnidadLabels();
     }
 })();

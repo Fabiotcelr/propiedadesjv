@@ -170,13 +170,13 @@ renderPageHero(
                     <?php if (areaTotalPropiedad($p) !== null): ?>
                     <div class="spec-item">
                         <span class="spec-item__emoji" aria-hidden="true">📐</span>
-                        <div><strong><?= e(formatoAreaM2(areaTotalPropiedad($p))) ?> m²</strong><span>Área total</span></div>
+                        <div><strong><?= e(formatoAreaPublica(areaTotalPropiedad($p)) ?? '') ?></strong><span>Área total</span></div>
                     </div>
                     <?php endif; ?>
                     <?php if (areaConstruidaPropiedad($p) !== null): ?>
                     <div class="spec-item">
                         <span class="spec-item__emoji" aria-hidden="true">🏗️</span>
-                        <div><strong><?= e(formatoAreaM2(areaConstruidaPropiedad($p))) ?> m²</strong><span>Área construida</span></div>
+                        <div><strong><?= e(formatoAreaPublica(areaConstruidaPropiedad($p)) ?? '') ?></strong><span>Área construida</span></div>
                     </div>
                     <?php endif; ?>
                     <?php if (!empty($p['habitaciones'])): ?>

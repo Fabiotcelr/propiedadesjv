@@ -1,12 +1,16 @@
 <?php
 
 require_once dirname(__DIR__, 2) . '/includes/mapa.php';
+require_once dirname(__DIR__, 2) . '/includes/geografia.php';
+require_once __DIR__ . '/xlsx-plantilla.php';
+require_once dirname(__DIR__, 2) . '/data/barrios.php';
 
 define('UPLOAD_PROPIEDADES', dirname(__DIR__, 2) . '/uploads/propiedades');
 define('UPLOAD_PROPIEDADES_URL', 'uploads/propiedades');
 define('UPLOAD_BANNERS', dirname(__DIR__, 2) . '/uploads/banners');
 define('UPLOAD_BANNERS_URL', 'uploads/banners');
 define('HERO_BANNER_DEFAULT', 'https://images.unsplash.com/photo-1600585154340-be6162a7a989?w=1920&q=85');
+define('ADMIN_MAX_FOTOS_PROPIEDAD', 20);
 
 function adminObtenerUsuario(mysqli $conn, int $id): ?array
 {
@@ -239,9 +243,15 @@ function adminToggleActivo(mysqli $conn, int $id): bool
 
 function adminEliminarPropiedad(mysqli $conn, int $id): bool
 {
-    $dir = UPLOAD_PROPIEDADES . '/' . $id;
-    if (is_dir($dir)) {
-        adminEliminarDirectorio($dir);
+    $p = adminObtenerPropiedad($conn, $id);
+    $dirs = [UPLOAD_PROPIEDADES . '/' . $id];
+    if ($p && !empty($p['codigo'])) {
+        $dirs[] = UPLOAD_PROPIEDADES . '/' . adminSanitizarCodigoCarpeta((string) $p['codigo']);
+    }
+    foreach (array_unique($dirs) as $dir) {
+        if (is_dir($dir)) {
+            adminEliminarDirectorio($dir);
+        }
     }
 
     try {
@@ -278,8 +288,16 @@ function adminEliminarDirectorio(string $dir): void
 function adminParsePropiedadPost(): array
 {
     $coords = mapaParseLatLngPost();
+    $ciudad = trim($_POST['ciudad'] ?? '');
+    if (!mapaCoordenadaValida($coords['lat']) && $ciudad !== '') {
+        $cityCoords = mapaCoordenadasCiudad($ciudad);
+        $coords = ['lat' => $cityCoords['lat'], 'lng' => $cityCoords['lng']];
+    }
 
     $precioDigits = precioDesdePost((string) ($_POST['precio'] ?? ''));
+    $unidadArea = adminNormalizarUnidadArea((string) ($_POST['unidad_area'] ?? 'metros'));
+    $areaTotalRaw = adminParseAreaCsv((string) ($_POST['area_total_m2'] ?? ''));
+    $areaConstrRaw = adminParseAreaCsv((string) ($_POST['area_construida_m2'] ?? ''));
 
     return [
         'titulo' => trim($_POST['titulo'] ?? ''),
@@ -289,14 +307,15 @@ function adminParsePropiedadPost(): array
         'moneda' => monedaValida((string) ($_POST['moneda'] ?? 'COP')),
         'tipo' => $_POST['tipo'] ?? 'venta',
         'categoria' => categoriaNormalizar((string) ($_POST['categoria'] ?? 'apartamento')),
-        'ciudad' => trim($_POST['ciudad'] ?? ''),
-        'barrio' => trim($_POST['barrio'] ?? ''),
-        'area_total_m2' => areaDesdePost('area_total_m2'),
-        'area_construida_m2' => areaDesdePost('area_construida_m2'),
-        'area_m2' => areaDesdePost('area_total_m2'),
+        'ciudad' => $ciudad,
+        'barrio' => trim(($_POST['barrio'] ?? '') === '__otro__' ? ($_POST['barrio_otro'] ?? '') : ($_POST['barrio'] ?? '')),
+        'unidad_area' => $unidadArea,
+        'area_total_m2' => adminConvertirAreaAM2($areaTotalRaw, $unidadArea),
+        'area_construida_m2' => adminConvertirAreaAM2($areaConstrRaw, $unidadArea),
+        'area_m2' => adminConvertirAreaAM2($areaTotalRaw, $unidadArea),
         'habitaciones' => $_POST['habitaciones'] !== '' ? (int) $_POST['habitaciones'] : null,
         'banos' => $_POST['banos'] !== '' ? (int) $_POST['banos'] : null,
-        'parqueadero' => $_POST['parqueadero'] !== '' ? (int) $_POST['parqueadero'] : null,
+        'parqueadero' => adminParseParqueaderoPost($_POST['parqueadero'] ?? ''),
         'estrato' => $_POST['estrato'] !== '' ? (int) $_POST['estrato'] : null,
         'whatsapp' => trim($_POST['whatsapp'] ?? ''),
         'lat' => $coords['lat'],
@@ -412,11 +431,13 @@ function adminValidarPropiedad(array $d, array $opts = []): array
     }
 
     if (!tieneArea($d['area_total_m2'] ?? null)) {
-        $errors['area_total_m2'] = 'El área total (m²) es obligatoria y debe ser mayor a 0.';
+        $errors['area_total_m2'] = 'El área total es obligatoria y debe ser mayor a 0.';
     }
 
     if (!mapaCoordenadaValida($d['lat'] ?? null) || !mapaCoordenadaValida($d['lng'] ?? null)) {
-        $errors['ubicacion'] = 'Marca la ubicación en el mapa (latitud y longitud).';
+        if (($d['ciudad'] ?? '') === '') {
+            $errors['ubicacion'] = 'Marca la ubicación en el mapa o selecciona una ciudad.';
+        }
     }
 
     if ($esNueva) {
@@ -442,6 +463,11 @@ function adminGuardarPropiedad(mysqli $conn, array $d, ?int $id = null): int|fal
 
     $lat = $d['lat'];
     $lng = $d['lng'];
+    if (!mapaCoordenadaValida($lat) && trim((string) ($d['ciudad'] ?? '')) !== '') {
+        $cityCoords = mapaCoordenadasCiudad((string) $d['ciudad']);
+        $lat = $cityCoords['lat'];
+        $lng = $cityCoords['lng'];
+    }
 
     if ($id === null) {
         $codigo = $d['codigo'] ?? null;
@@ -530,6 +556,11 @@ function adminGuardarPropiedad(mysqli $conn, array $d, ?int $id = null): int|fal
         $newId = $id;
     }
     $stmt->close();
+
+    if ($id === null) {
+        adminCrearCarpetaPropiedad($conn, $newId);
+    }
+
     return $newId;
 }
 
@@ -544,7 +575,8 @@ function adminSubirImagenes(mysqli $conn, int $propiedadId, array $files): array
         return ['ok' => true, 'errores' => []];
     }
 
-    $dir = UPLOAD_PROPIEDADES . '/' . $propiedadId;
+    $dirs = adminDirectorioImagenesPropiedad($conn, $propiedadId);
+    $dir = $dirs['abs'];
     if (!is_dir($dir) && !mkdir($dir, 0755, true)) {
         return ['ok' => false, 'errores' => ['No se pudo crear la carpeta de imágenes.']];
     }
@@ -553,8 +585,14 @@ function adminSubirImagenes(mysqli $conn, int $propiedadId, array $files): array
     $ordenBase = adminMaxOrdenImagen($conn, $propiedadId);
     $tienePrincipal = adminTieneImagenPrincipal($conn, $propiedadId);
     $subidas = 0;
+    $existentes = count(adminImagenesPropiedad($conn, $propiedadId));
+    $maxFotos = ADMIN_MAX_FOTOS_PROPIEDAD;
 
     foreach ($files['name'] as $i => $nombre) {
+        if (($existentes + $subidas) >= $maxFotos) {
+            $errores[] = 'Máximo ' . $maxFotos . ' fotos por propiedad.';
+            break;
+        }
         if (($files['error'][$i] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
             continue;
         }
@@ -578,7 +616,7 @@ function adminSubirImagenes(mysqli $conn, int $propiedadId, array $files): array
         $nombreSeguro = preg_replace('/[^a-zA-Z0-9_-]/', '', pathinfo($nombre, PATHINFO_FILENAME));
         $nombreArchivo = ($nombreSeguro ?: 'foto') . '-' . uniqid() . '.' . $ext;
         $rutaAbs = $dir . '/' . $nombreArchivo;
-        $rutaRel = UPLOAD_PROPIEDADES_URL . '/' . $propiedadId . '/' . $nombreArchivo;
+        $rutaRel = $dirs['rel'] . '/' . $nombreArchivo;
 
         if (!move_uploaded_file($tmp, $rutaAbs)) {
             $errores[] = "No se guardó: $nombre";
@@ -931,4 +969,446 @@ function adminEliminarUsuario(mysqli $conn, int $id, int $usuarioActualId): arra
     $stmt->close();
 
     return $ok ? ['ok' => true] : ['ok' => false, 'error' => 'No se pudo eliminar el usuario.'];
+}
+
+function adminSanitizarCodigoCarpeta(string $codigo): string
+{
+    $codigo = trim($codigo);
+
+    return preg_replace('/[^a-zA-Z0-9-]/', '', $codigo) ?: 'sin-codigo';
+}
+
+/** @return array{abs:string,rel:string,subdir:string} */
+function adminDirectorioImagenesPropiedad(mysqli $conn, int $propiedadId, ?array $propiedad = null): array
+{
+    $p = $propiedad ?? adminObtenerPropiedad($conn, $propiedadId);
+    $codigo = trim((string) ($p['codigo'] ?? ''));
+    $subdir = $codigo !== '' ? adminSanitizarCodigoCarpeta($codigo) : (string) $propiedadId;
+
+    return [
+        'abs' => UPLOAD_PROPIEDADES . '/' . $subdir,
+        'rel' => UPLOAD_PROPIEDADES_URL . '/' . $subdir,
+        'subdir' => $subdir,
+    ];
+}
+
+function adminCrearCarpetaPropiedad(mysqli $conn, int $propiedadId): bool
+{
+    $dirs = adminDirectorioImagenesPropiedad($conn, $propiedadId);
+    if (is_dir($dirs['abs'])) {
+        return true;
+    }
+
+    return mkdir($dirs['abs'], 0755, true);
+}
+
+/** @return list<string> */
+function adminImportColumnas(): array
+{
+    return XlsxPlantillaPropiedades::columnas();
+}
+
+/** @deprecated */
+function adminImportCsvColumnas(): array
+{
+    return adminImportColumnas();
+}
+
+/** @return list<string> */
+function adminImportCsvFilaEjemplo(): array
+{
+    return XlsxPlantillaPropiedades::filaEjemplo();
+}
+
+function adminNormalizarUnidadArea(string $unidad): string
+{
+    $u = strtolower(trim($unidad));
+
+    return in_array($u, ['hectareas', 'hectarea', 'ha'], true) ? 'hectareas' : 'metros';
+}
+
+function adminConvertirAreaAM2(?float $valor, string $unidad): ?float
+{
+    if ($valor === null) {
+        return null;
+    }
+    if (adminNormalizarUnidadArea($unidad) === 'hectareas') {
+        return $valor * 10000;
+    }
+
+    return $valor;
+}
+
+function adminParseParqueaderoPost(mixed $valor): int
+{
+    if (is_numeric($valor)) {
+        return max(0, (int) $valor);
+    }
+    $v = strtolower(trim((string) $valor));
+    if (in_array($v, ['si', 'sí', 'yes', '1', 'true'], true)) {
+        return 1;
+    }
+
+    return 0;
+}
+
+function adminParseParqueaderoCsv(?string $valor): int
+{
+    return adminParseParqueaderoPost($valor ?? '');
+}
+
+/** @return array{ok:bool,error?:string,rows?:list<array<string,string>>} */
+function adminImportLeerArchivo(string $rutaTmp, string $nombreArchivo): array
+{
+    $ext = strtolower(pathinfo($nombreArchivo, PATHINFO_EXTENSION));
+    if (in_array($ext, ['xlsx', 'xlsm'], true)) {
+        return adminImportXlsxLeerArchivo($rutaTmp);
+    }
+    if (in_array($ext, ['csv', 'txt'], true)) {
+        return adminImportCsvLeerArchivo($rutaTmp);
+    }
+
+    return ['ok' => false, 'error' => 'Formato no válido. Usa .xlsx o .csv'];
+}
+
+/**
+ * @return array{id:int,codigo:string,titulo:string,ciudad:string,barrio:string,precio:string,area:float}|null
+ */
+function adminBuscarPropiedadSimilar(mysqli $conn, array $d, ?int $excludeId = null): ?array
+{
+    $ciudad = trim((string) ($d['ciudad'] ?? ''));
+    $barrio = trim((string) ($d['barrio'] ?? ''));
+    $tipo = (string) ($d['tipo'] ?? '');
+    $categoria = (string) ($d['categoria'] ?? '');
+    $area = (float) ($d['area_total_m2'] ?? $d['area_m2'] ?? 0);
+    $precioDigits = precioExtraerDigitos($d['precio'] ?? $d['precio_digits'] ?? '');
+
+    if ($ciudad === '' || $area <= 0 || $precioDigits === '' || $tipo === '' || $categoria === '') {
+        return null;
+    }
+
+    $areaMin = $area * 0.9;
+    $areaMax = $area * 1.1;
+    $precioNum = (float) $precioDigits;
+    $precioMin = $precioNum * 0.95;
+    $precioMax = $precioNum * 1.05;
+
+    $sql = 'SELECT id, codigo, titulo, ciudad, barrio, tipo, categoria, precio,
+            COALESCE(area_total_m2, area_m2, 0) AS area_ref
+            FROM propiedades
+            WHERE LOWER(TRIM(ciudad)) = LOWER(?)
+            AND LOWER(TRIM(COALESCE(barrio, ""))) = LOWER(?)
+            AND tipo = ?
+            AND categoria = ?
+            AND COALESCE(area_total_m2, area_m2, 0) BETWEEN ? AND ?
+            AND CAST(precio AS DECIMAL(20,0)) BETWEEN ? AND ?';
+
+    if ($excludeId !== null) {
+        $sql .= ' AND id <> ?';
+    }
+    $sql .= ' LIMIT 1';
+
+    $stmt = $conn->prepare($sql);
+    if (!$stmt) {
+        return null;
+    }
+
+    if ($excludeId !== null) {
+        $stmt->bind_param(
+            'ssssddddi',
+            $ciudad,
+            $barrio,
+            $tipo,
+            $categoria,
+            $areaMin,
+            $areaMax,
+            $precioMin,
+            $precioMax,
+            $excludeId
+        );
+    } else {
+        $stmt->bind_param(
+            'ssssdddd',
+            $ciudad,
+            $barrio,
+            $tipo,
+            $categoria,
+            $areaMin,
+            $areaMax,
+            $precioMin,
+            $precioMax
+        );
+    }
+
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    return $row ?: null;
+}
+
+function adminParseBoolCsv(?string $valor): int
+{
+    $v = strtolower(trim((string) $valor));
+
+    return in_array($v, ['1', 'si', 'sí', 'yes', 'true', 'activo', 'activa'], true) ? 1 : 0;
+}
+
+function adminParseEnteroCsv(?string $valor): int
+{
+    $v = trim((string) $valor);
+    if ($v === '') {
+        return 0;
+    }
+
+    return max(0, (int) $v);
+}
+
+function adminParseAreaCsv(?string $valor): ?float
+{
+    $v = trim((string) $valor);
+    if ($v === '' || !is_numeric(str_replace(',', '.', $v))) {
+        return null;
+    }
+    $n = (float) str_replace(',', '.', $v);
+
+    return $n > 0 ? $n : null;
+}
+
+function adminNormalizarTipoCsv(string $tipo): string
+{
+    $tipo = strtolower(trim($tipo));
+    $map = [
+        'venta' => 'venta',
+        'arriendo' => 'arriendo',
+        'alquiler' => 'arriendo',
+        'renta' => 'arriendo',
+    ];
+
+    return $map[$tipo] ?? $tipo;
+}
+
+function adminNormalizarCategoriaCsv(string $categoria): string
+{
+    $categoria = trim($categoria);
+    if ($categoria === '') {
+        return '';
+    }
+
+    $labelMap = [
+        'edificio de oficinas' => 'edificio_oficina',
+        'edificio de apartamentos' => 'edificio_apartamentos',
+        'local comercial' => 'local_comercial',
+        'casa lote' => 'casa_lote',
+        'apartaestudio' => 'apartaestudio',
+    ];
+    $lower = mb_strtolower($categoria);
+    if (isset($labelMap[$lower])) {
+        return $labelMap[$lower];
+    }
+
+    $slug = strtolower(str_replace([' ', '-'], '_', $categoria));
+    $slug = categoriaNormalizar($slug);
+
+    if (categoriaEsValida($slug)) {
+        return $slug;
+    }
+
+    foreach (categorias() as $key => $label) {
+        if (strcasecmp($key, $categoria) === 0 || strcasecmp($label, $categoria) === 0) {
+            return $key;
+        }
+    }
+
+    return $slug;
+}
+
+/** @return array{ok:bool,error?:string,delimiter?:string,rows?:list<array<string,string>>} */
+function adminImportCsvLeerArchivo(string $rutaTmp): array
+{
+    $contenido = file_get_contents($rutaTmp);
+    if ($contenido === false) {
+        return ['ok' => false, 'error' => 'No se pudo leer el archivo.'];
+    }
+
+    if (str_starts_with($contenido, "\xEF\xBB\xBF")) {
+        $contenido = substr($contenido, 3);
+    }
+
+    $lineas = preg_split('/\R/u', $contenido) ?: [];
+    $lineas = array_values(array_filter($lineas, static fn ($l) => trim($l) !== ''));
+    if ($lineas === []) {
+        return ['ok' => false, 'error' => 'El archivo CSV está vacío.'];
+    }
+
+    $primera = $lineas[0];
+    $delimiter = substr_count($primera, ';') >= substr_count($primera, ',') ? ';' : ',';
+    $columnasEsperadas = adminImportCsvColumnas();
+
+    $handle = fopen('php://temp', 'r+');
+    if ($handle === false) {
+        return ['ok' => false, 'error' => 'Error interno al procesar CSV.'];
+    }
+    fwrite($handle, $contenido);
+    rewind($handle);
+
+    $header = fgetcsv($handle, 0, $delimiter);
+    if (!$header) {
+        fclose($handle);
+
+        return ['ok' => false, 'error' => 'No se encontró la fila de encabezados.'];
+    }
+
+    $header = array_map(static fn ($h) => strtolower(trim(str_replace('*', '', (string) $h))), $header);
+    $columnasEsperadas = adminImportColumnas();
+    foreach ($columnasEsperadas as $col) {
+        if (!in_array($col, $header, true)) {
+            fclose($handle);
+
+            return ['ok' => false, 'error' => 'Falta la columna obligatoria: ' . $col];
+        }
+    }
+
+    $rows = [];
+    $numFila = 1;
+    while (($data = fgetcsv($handle, 0, $delimiter)) !== false) {
+        $numFila++;
+        if ($data === [null] || $data === false) {
+            continue;
+        }
+        $allEmpty = true;
+        foreach ($data as $cell) {
+            if (trim((string) $cell) !== '') {
+                $allEmpty = false;
+                break;
+            }
+        }
+        if ($allEmpty) {
+            continue;
+        }
+
+        $assoc = [];
+        foreach ($header as $i => $name) {
+            $assoc[$name] = trim((string) ($data[$i] ?? ''));
+        }
+        $assoc['_fila'] = (string) $numFila;
+        $rows[] = $assoc;
+    }
+    fclose($handle);
+
+    if ($rows === []) {
+        return ['ok' => false, 'error' => 'No hay filas de datos (solo encabezados o fila de ejemplo).'];
+    }
+
+    return ['ok' => true, 'delimiter' => $delimiter, 'rows' => $rows];
+}
+
+/**
+ * @param array<string, string> $row
+ * @return array{ok:bool,data?:array<string,mixed>,errors?:list<string>}
+ */
+function adminImportCsvValidarFila(array $row): array
+{
+    $errors = [];
+    $titulo = trim($row['titulo'] ?? '');
+    if ($titulo === '') {
+        $errors[] = 'Título obligatorio.';
+    } elseif (mb_strlen($titulo) < 10) {
+        $errors[] = 'Título: mínimo 10 caracteres.';
+    }
+
+    $precioDigits = precioExtraerDigitos($row['precio'] ?? '');
+    if ($precioDigits === '' || (int) $precioDigits <= 0) {
+        $errors[] = 'Precio inválido (debe ser mayor a 0).';
+    }
+
+    $tipo = adminNormalizarTipoCsv((string) ($row['tipo'] ?? ''));
+    if (!isset(operaciones()[$tipo])) {
+        $errors[] = 'Tipo debe ser venta o arriendo.';
+    }
+
+    $categoria = adminNormalizarCategoriaCsv((string) ($row['categoria'] ?? ''));
+    if (!categoriaEsValida($categoria)) {
+        $errors[] = 'Categoría no válida.';
+    }
+
+    $ciudad = trim($row['ciudad'] ?? '');
+    if ($ciudad === '') {
+        $errors[] = 'Ciudad obligatoria.';
+    }
+
+    $unidadArea = adminNormalizarUnidadArea((string) ($row['unidad_area'] ?? 'metros'));
+    $areaRaw = adminParseAreaCsv($row['area_total'] ?? $row['area_total_m2'] ?? null);
+    $areaTotal = adminConvertirAreaAM2($areaRaw, $unidadArea);
+    if ($areaTotal === null) {
+        $errors[] = 'Área total obligatoria y mayor a 0.';
+    }
+
+    $estrato = adminParseEnteroCsv($row['estrato'] ?? '');
+    if ($estrato !== 0 && ($estrato < 1 || $estrato > 6)) {
+        $errors[] = 'Estrato debe estar entre 1 y 6 (o vacío).';
+    }
+
+    if ($errors !== []) {
+        return ['ok' => false, 'errors' => $errors];
+    }
+
+    $areaConstrRaw = adminParseAreaCsv($row['area_construida'] ?? $row['area_construida_m2'] ?? null);
+    $areaConstruida = adminConvertirAreaAM2($areaConstrRaw, $unidadArea);
+    $cityCoords = mapaCoordenadasCiudad($ciudad);
+
+    return [
+        'ok' => true,
+        'data' => [
+            'titulo' => $titulo,
+            'descripcion' => trim($row['descripcion'] ?? ''),
+            'precio' => $precioDigits,
+            'precio_digits' => $precioDigits,
+            'moneda' => monedaValida((string) ($row['moneda'] ?? 'COP')),
+            'tipo' => $tipo,
+            'categoria' => $categoria,
+            'ciudad' => $ciudad,
+            'barrio' => trim($row['barrio'] ?? ''),
+            'area_total_m2' => $areaTotal,
+            'area_construida_m2' => $areaConstruida,
+            'area_m2' => $areaTotal,
+            'habitaciones' => adminParseEnteroCsv($row['habitaciones'] ?? ''),
+            'banos' => adminParseEnteroCsv($row['banos'] ?? ''),
+            'parqueadero' => adminParseParqueaderoCsv($row['parqueadero'] ?? ''),
+            'estrato' => $estrato,
+            'whatsapp' => preg_replace('/\D+/', '', (string) ($row['whatsapp'] ?? '')),
+            'activo' => adminParseBoolCsv($row['activo'] ?? '1'),
+            'destacada' => adminParseBoolCsv($row['destacada'] ?? '0'),
+            'lat' => $cityCoords['lat'],
+            'lng' => $cityCoords['lng'],
+        ],
+    ];
+}
+
+/**
+ * @param list<array<string,mixed>> $filasValidas
+ * @return array{ok:bool,creadas:list<array{id:int,codigo:string,titulo:string}>,errores:list<string>}
+ */
+function adminImportCsvGuardarFilas(mysqli $conn, array $filasValidas): array
+{
+    $creadas = [];
+    $errores = [];
+
+    foreach ($filasValidas as $i => $d) {
+        $d['codigo'] = adminGenerarCodigoPropiedad($conn);
+        $newId = adminGuardarPropiedad($conn, $d);
+        if ($newId === false) {
+            $errores[] = 'Fila ' . ($i + 1) . ': no se pudo guardar en la base de datos.';
+            continue;
+        }
+        adminCrearCarpetaPropiedad($conn, $newId);
+        $prop = adminObtenerPropiedad($conn, $newId);
+        $creadas[] = [
+            'id' => $newId,
+            'codigo' => (string) ($prop['codigo'] ?? $d['codigo']),
+            'titulo' => (string) ($prop['titulo'] ?? $d['titulo']),
+        ];
+    }
+
+    return ['ok' => $creadas !== [], 'creadas' => $creadas, 'errores' => $errores];
 }

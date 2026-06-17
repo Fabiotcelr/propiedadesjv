@@ -236,6 +236,21 @@ function formatoAreaM2(mixed $valor): string
     return rtrim(rtrim(number_format((float) $valor, 2, ',', '.'), '0'), ',');
 }
 
+/** Muestra m² o hectáreas según tamaño (siempre almacenado en m²). */
+function formatoAreaPublica(?float $m2): ?string
+{
+    if ($m2 === null || $m2 <= 0) {
+        return null;
+    }
+    if ($m2 >= 10000) {
+        $ha = $m2 / 10000;
+
+        return rtrim(rtrim(number_format($ha, 2, ',', '.'), '0'), ',') . ' ha';
+    }
+
+    return formatoAreaM2($m2) . ' m²';
+}
+
 /** Área total (nuevo campo o legacy area_m2). */
 function areaTotalPropiedad(array $p): ?float
 {
@@ -262,7 +277,7 @@ function textoAreaCard(array $p): ?string
         return null;
     }
 
-    return formatoAreaM2($total) . ' m²';
+    return formatoAreaPublica($total) ?? '';
 }
 
 /** Ambas áreas para listado admin: "200 / 120 m²" o solo total. */
@@ -276,14 +291,14 @@ function textoAreaListadoAdmin(array $p): string
     }
 
     if ($total !== null && $construida !== null) {
-        return formatoAreaM2($total) . ' / ' . formatoAreaM2($construida) . ' m²';
+        return (formatoAreaPublica($total) ?? '') . ' / ' . (formatoAreaPublica($construida) ?? '');
     }
 
     if ($total !== null) {
-        return formatoAreaM2($total) . ' m²';
+        return formatoAreaPublica($total) ?? '—';
     }
 
-    return formatoAreaM2($construida) . ' m² (const.)';
+    return (formatoAreaPublica($construida) ?? '') . ' (const.)';
 }
 
 function adminEnqueuePrecio(): void

@@ -102,7 +102,7 @@ require __DIR__ . '/includes/layout-header.php';
     </div>
 <?php endif; ?>
 
-<form method="post" enctype="multipart/form-data" id="admin-form-propiedad" class="admin-form-propiedad" novalidate>
+<form method="post" enctype="multipart/form-data" id="admin-form-propiedad" class="admin-form-propiedad" data-barrios='<?= barriosJsonParaAdmin() ?>' novalidate>
     <input type="hidden" name="csrf" value="<?= e(adminCsrfToken()) ?>">
     <?php include __DIR__ . '/includes/form-propiedad.php'; ?>
     <div class="form-actions">

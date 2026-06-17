@@ -7,7 +7,68 @@ declare(strict_types=1);
 
 const MAPA_MEDELLIN_LAT = 6.244203;
 const MAPA_MEDELLIN_LNG = -75.581212;
+const MAPA_COLOMBIA_LAT = 4.5709;
+const MAPA_COLOMBIA_LNG = -74.2973;
 const MAPA_ZONA_PUBLICA_METROS = 300;
+
+/** @return array<string, array{0:float,1:float}> */
+function mapaCiudadesCoordenadas(): array
+{
+    return [
+        'medellín' => [6.2442, -75.5812],
+        'medellin' => [6.2442, -75.5812],
+        'bogotá' => [4.7110, -74.0721],
+        'bogota' => [4.7110, -74.0721],
+        'cali' => [3.4516, -76.5320],
+        'barranquilla' => [10.9639, -74.7964],
+        'cartagena' => [10.3910, -75.4794],
+        'bucaramanga' => [7.1193, -73.1227],
+        'pereira' => [4.8143, -75.6946],
+        'manizales' => [5.0703, -75.5138],
+        'santa marta' => [11.2408, -74.1990],
+        'rionegro' => [6.1547, -75.3742],
+        'envigado' => [6.1752, -75.5909],
+        'sabaneta' => [6.1514, -75.6167],
+        'bello' => [6.3367, -75.5572],
+        'itagüí' => [6.1845, -75.5994],
+        'itagui' => [6.1845, -75.5994],
+    ];
+}
+
+/** @return array{lat:float,lng:float} */
+function mapaCoordenadasCiudad(string $ciudad): array
+{
+    $key = mb_strtolower(trim($ciudad));
+    $key = str_replace(['á', 'é', 'í', 'ó', 'ú'], ['a', 'e', 'i', 'o', 'u'], $key);
+    $ciudades = mapaCiudadesCoordenadas();
+
+    foreach ($ciudades as $nombre => $coords) {
+        $norm = str_replace(['á', 'é', 'í', 'ó', 'ú'], ['a', 'e', 'i', 'o', 'u'], $nombre);
+        if ($norm === $key || $nombre === mb_strtolower(trim($ciudad))) {
+            return ['lat' => $coords[0], 'lng' => $coords[1]];
+        }
+    }
+
+    return ['lat' => MAPA_COLOMBIA_LAT, 'lng' => MAPA_COLOMBIA_LNG];
+}
+
+function mapaCiudadesJsonAdmin(): string
+{
+    $out = [];
+    foreach (mapaCiudadesCoordenadas() as $nombre => $coords) {
+        $label = ucwords($nombre);
+        if ($nombre === 'medellin') {
+            $label = 'Medellín';
+        } elseif ($nombre === 'bogota') {
+            $label = 'Bogotá';
+        } elseif ($nombre === 'itagui') {
+            continue;
+        }
+        $out[$label] = ['lat' => $coords[0], 'lng' => $coords[1]];
+    }
+
+    return json_encode($out, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
+}
 
 function mapaLeafletCdnCss(): string
 {
@@ -88,7 +149,7 @@ function renderMapaAdminPicker(array $d = [], array $opts = []): void
     ?>
     <div class="<?= e($cardClass) ?>" data-validate-field="ubicacion" id="admin-mapa-wrap">
         <h2 class="admin-card__title">Ubicación en mapa</h2>
-        <p class="admin-hint">Haz clic en el mapa para marcar la ubicación exacta del inmueble. Los visitantes solo verán una zona aproximada de 300&nbsp;m.</p>
+        <p class="admin-hint">Al elegir ciudad el mapa se centra automáticamente. Haz clic para marcar la ubicación exacta; si no marcas, se guarda el centro de la ciudad. Los visitantes solo verán una zona aproximada de 300&nbsp;m.</p>
         <div
             id="admin-mapa-picker"
             class="mapa-admin"
@@ -96,6 +157,7 @@ function renderMapaAdminPicker(array $d = [], array $opts = []): void
             data-lng="<?= e($lngStr) ?>"
             data-center-lat="<?= e((string) MAPA_MEDELLIN_LAT) ?>"
             data-center-lng="<?= e((string) MAPA_MEDELLIN_LNG) ?>"
+            data-ciudades='<?= mapaCiudadesJsonAdmin() ?>'
             role="application"
             aria-label="Seleccionar ubicación en el mapa"
         ></div>

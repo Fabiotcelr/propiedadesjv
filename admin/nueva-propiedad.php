@@ -7,10 +7,12 @@ $navActive = 'nueva';
 $fieldErrors = [];
 $uploadErrors = [];
 $creadaOk = null;
+$duplicateWarning = null;
 $d = [
     'tipo' => 'venta',
     'categoria' => 'apartamento',
     'moneda' => 'COP',
+    'unidad_area' => 'metros',
     'activo' => 1,
     'destacada' => 0,
 ];
@@ -18,12 +20,20 @@ $d = [
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && adminVerifyCsrf()) {
     $d = adminParsePropiedadPost();
     $fotosCount = adminContarFotosSubidas($_FILES['fotos'] ?? []);
+    $confirmDuplicate = !empty($_POST['confirmar_duplicado']);
     $fieldErrors = adminValidarPropiedad($d, [
         'es_nueva' => true,
         'fotos_count' => $fotosCount,
     ]);
 
-    if ($fieldErrors === []) {
+    if ($fieldErrors === [] && !$confirmDuplicate) {
+        $similar = adminBuscarPropiedadSimilar($conn, $d);
+        if ($similar) {
+            $duplicateWarning = $similar;
+        }
+    }
+
+    if ($fieldErrors === [] && !$duplicateWarning) {
         $d['codigo'] = adminGenerarCodigoPropiedad($conn);
         $newId = adminGuardarPropiedad($conn, $d);
 
@@ -73,6 +83,19 @@ require __DIR__ . '/includes/layout-header.php';
 
     <div id="admin-validation-anchor"></div>
 
+    <?php if ($duplicateWarning): ?>
+        <div class="alert alert--warn admin-duplicate-banner" role="alert">
+            <p><strong>Ya existe una propiedad similar:</strong>
+                <?= e($duplicateWarning['titulo'] ?? '') ?>
+                <span class="mono">(<?= e($duplicateWarning['codigo'] ?? '') ?>)</span>
+            </p>
+            <p class="admin-hint">Misma ciudad, barrio, tipo, categoría, área similar (±10%) y precio similar (±5%).</p>
+            <div class="admin-duplicate-banner__actions">
+                <a href="editar-propiedad.php?id=<?= (int) $duplicateWarning['id'] ?>" class="btn btn--ghost" target="_blank" rel="noopener">Ver propiedad existente</a>
+            </div>
+        </div>
+    <?php endif; ?>
+
     <?php if (!empty($fieldErrors)): ?>
         <div class="alert alert--err admin-validation-banner" role="alert">
             <strong>No se guardó la propiedad. Corrige <?= count($fieldErrors) ?> campo<?= count($fieldErrors) > 1 ? 's' : '' ?>:</strong>
@@ -100,12 +123,20 @@ require __DIR__ . '/includes/layout-header.php';
         id="admin-form-propiedad"
         class="admin-form-propiedad"
         data-es-nueva="1"
+        data-barrios='<?= barriosJsonParaAdmin() ?>'
         novalidate
     >
         <input type="hidden" name="csrf" value="<?= e(adminCsrfToken()) ?>">
+        <?php if ($duplicateWarning): ?>
+            <input type="hidden" name="confirmar_duplicado" value="1">
+        <?php endif; ?>
         <?php include __DIR__ . '/includes/form-propiedad.php'; ?>
         <div class="form-actions">
-            <button type="submit" class="btn btn--gold">Crear propiedad</button>
+            <?php if ($duplicateWarning): ?>
+                <button type="submit" class="btn btn--gold">Crear de todas formas</button>
+            <?php else: ?>
+                <button type="submit" class="btn btn--gold">Crear propiedad</button>
+            <?php endif; ?>
             <a href="propiedades.php" class="btn btn--ghost">Cancelar</a>
         </div>
     </form>

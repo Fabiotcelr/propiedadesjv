@@ -100,50 +100,71 @@ $inv = static fn (string $f): string => adminInvalidClass($fieldErrors, $f);
         <h2 class="admin-card__title">Ubicación y características</h2>
         <div class="form-row">
             <?php
-            renderColombiaUbicacion([
-                'prefix' => 'admin',
-                'ciudad' => $d['ciudad'] ?? '',
-                'ciudad_required' => true,
-                'departamento_required' => true,
-                'departamento_empty' => 'Seleccione departamento',
-                'ciudad_empty' => 'Seleccione municipio',
-                'field_class' => 'form-field' . $inv('ciudad'),
-            ]);
-            adminRenderFieldError($fieldErrors, 'ciudad');
+            if (geografiaHasData($conn)) {
+                renderGeografiaAdminUbicacion($conn, $d, $fieldErrors);
+            } else {
+                renderColombiaUbicacion([
+                    'prefix' => 'admin',
+                    'ciudad' => $d['ciudad'] ?? '',
+                    'ciudad_required' => true,
+                    'departamento_required' => true,
+                    'departamento_empty' => 'Seleccione departamento',
+                    'ciudad_empty' => 'Seleccione municipio',
+                    'field_class' => 'form-field' . $inv('ciudad'),
+                ]);
+                adminRenderFieldError($fieldErrors, 'ciudad');
+                ?>
+                <div class="alert alert--warn" style="margin-top:0.5rem">
+                    <a href="importar-geografia.php">Importa la geografía</a> para usar departamentos, ciudades y barrios desde la base de datos.
+                </div>
+                <?php
+            }
             ?>
-            <div class="form-field">
-                <label for="barrio">Barrio</label>
-                <input type="text" id="barrio" name="barrio" value="<?= e($d['barrio'] ?? '') ?>">
+            <?php if (!geografiaHasData($conn)): ?>
+            <div class="form-field form-field--barrio">
+                <label for="barrio">Barrio / localidad</label>
+                <input type="text" id="barrio" name="barrio" value="<?= e($d['barrio'] ?? '') ?>" autocomplete="off" placeholder="Escribe barrio">
             </div>
+            <?php endif; ?>
             <?php
+            $unidadArea = adminNormalizarUnidadArea((string) ($d['unidad_area'] ?? 'metros'));
             $areaTotalVal = $d['area_total_m2'] ?? $d['area_m2'] ?? '';
             $areaConstruidaVal = $d['area_construida_m2'] ?? '';
+            $unidadLabel = $unidadArea === 'hectareas' ? 'ha' : 'm²';
             ?>
+            <div class="form-field">
+                <label for="unidad_area">Unidad de área *</label>
+                <select id="unidad_area" name="unidad_area" required>
+                    <option value="metros"<?= $unidadArea === 'metros' ? ' selected' : '' ?>>Metros cuadrados (m²)</option>
+                    <option value="hectareas"<?= $unidadArea === 'hectareas' ? ' selected' : '' ?>>Hectáreas (ha)</option>
+                </select>
+                <p class="admin-hint">En la web se muestra en m² o ha según el tamaño. En base de datos siempre se guarda en m².</p>
+            </div>
             <div class="form-field form-field--full form-areas-group">
                 <span class="form-areas-group__title">Áreas del inmueble</span>
                 <div class="form-areas-group__grid">
                     <div class="form-field form-field--area<?= $inv('area_total_m2') ?>">
-                        <label for="area_total_m2">Área total del terreno (m²) *</label>
+                        <label for="area_total_m2" id="label-area-total">Área total del terreno (<span class="area-unit-label"><?= e($unidadLabel) ?></span>) *</label>
                         <div class="input-area-wrap">
                             <input type="number" id="area_total_m2" name="area_total_m2"
                                    min="0.01" step="0.01" placeholder="Ej. 200" required
                                    data-validate-field="area_total_m2"
                                    value="<?= e($areaTotalVal !== '' && $areaTotalVal !== null ? (string) $areaTotalVal : '') ?>">
-                            <span class="input-area-wrap__unit" aria-hidden="true">m²</span>
+                            <span class="input-area-wrap__unit area-unit-label" aria-hidden="true"><?= e($unidadLabel) ?></span>
                         </div>
                         <?php adminRenderFieldError($fieldErrors, 'area_total_m2'); ?>
                     </div>
                     <div class="form-field form-field--area">
-                        <label for="area_construida_m2">Área construida (m²)</label>
+                        <label for="area_construida_m2" id="label-area-const">Área construida (<span class="area-unit-label"><?= e($unidadLabel) ?></span>)</label>
                         <div class="input-area-wrap">
                             <input type="number" id="area_construida_m2" name="area_construida_m2"
                                    min="0" step="0.01" placeholder="Ej. 120"
                                    value="<?= e($areaConstruidaVal !== '' && $areaConstruidaVal !== null ? (string) $areaConstruidaVal : '') ?>">
-                            <span class="input-area-wrap__unit" aria-hidden="true">m²</span>
+                            <span class="input-area-wrap__unit area-unit-label" aria-hidden="true"><?= e($unidadLabel) ?></span>
                         </div>
                     </div>
                 </div>
-                <p class="admin-hint">El área total es obligatoria. El área construida es opcional.</p>
+                <p class="admin-hint">El área total es obligatoria. Si usas hectáreas, se convertirán a m² al guardar (1 ha = 10.000 m²).</p>
             </div>
             <div class="form-field">
                 <label for="habitaciones">Habitaciones</label>
@@ -190,7 +211,7 @@ $inv = static fn (string $f): string => adminInvalidClass($fieldErrors, $f);
 
     <div class="admin-card">
         <h2 class="admin-card__title">Fotos</h2>
-        <p class="admin-hint">Se guardan en <code>uploads/propiedades/{id}/</code>. Formatos: JPG, PNG, WebP. La primera foto será la portada.<?= $esEdicion ? '' : ' <strong>Mínimo 2 imágenes.</strong>' ?></p>
+        <p class="admin-hint">Se guardan en <code>uploads/propiedades/{código JV}/</code> (ej. <code>JV-26A4821</code>). Formatos: JPG, PNG, WebP. Máx. <?= (int) ADMIN_MAX_FOTOS_PROPIEDAD ?> fotos. La primera será la portada.<?= $esEdicion ? '' : ' <strong>Mínimo 2 imágenes.</strong>' ?></p>
         <div class="form-field<?= $inv('fotos') ?>" data-validate-field="fotos">
             <label for="fotos"><?= $esEdicion ? 'Agregar más fotos' : 'Subir fotos *' ?></label>
             <input type="file" id="fotos" name="fotos[]" accept="image/jpeg,image/png,image/webp" multiple<?= $esEdicion ? '' : ' data-min-files="2"' ?>>

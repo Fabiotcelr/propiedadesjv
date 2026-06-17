@@ -36,7 +36,10 @@ require __DIR__ . '/includes/layout-header.php';
         <p><?= count($propiedades) ?> inmueble(s) en total<?= $soloLectura ? ' · Solo lectura' : ' · No se eliminan, solo se desactivan' ?></p>
     </div>
     <?php if (!$soloLectura): ?>
-        <a href="nueva-propiedad.php" class="btn btn--gold">+ Nueva propiedad</a>
+        <div class="btn-group">
+            <a href="importar-propiedades.php" class="btn btn--ghost">Importar CSV</a>
+            <a href="nueva-propiedad.php" class="btn btn--gold">+ Nueva propiedad</a>
+        </div>
     <?php endif; ?>
 </div>
 

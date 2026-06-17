@@ -42,9 +42,27 @@ if (!$esAdmin) {
 }
 
 $sinPermiso = isset($_GET['sin_permiso']);
+$geoMensaje = null;
+$geoError = null;
+
+if ($esAdmin && $_SERVER['REQUEST_METHOD'] === 'POST' && adminVerifyCsrf() && ($_POST['action'] ?? '') === 'actualizar_geografia') {
+    geografiaEnsureTables($conn);
+    $geoStats = geografiaActualizarDesdeRemoto($conn, true);
+    if ($geoStats['ok']) {
+        $geoMensaje = $geoStats['message'];
+    } else {
+        $geoError = $geoStats['error'] ?? 'No se pudo actualizar la geografía.';
+    }
+}
+
+$geoConteos = $esAdmin ? geografiaConteos($conn) : ['departamentos' => 0, 'ciudades' => 0, 'barrios' => 0];
+$geoUltimoLog = $esAdmin ? geografiaUltimoLog($conn) : null;
 
 require __DIR__ . '/includes/layout-header.php';
 ?>
+
+<?php if ($geoMensaje): ?><div class="alert alert--ok"><?= e($geoMensaje) ?></div><?php endif; ?>
+<?php if ($geoError): ?><div class="alert alert--err"><?= e($geoError) ?></div><?php endif; ?>
 
 <?php if ($sinPermiso): ?>
     <div class="alert alert--err">No tienes permiso para acceder a esa sección.</div>
@@ -97,6 +115,34 @@ require __DIR__ . '/includes/layout-header.php';
 </div>
 
 <?php if ($esAdmin): ?>
+<div class="admin-card">
+    <h2 class="admin-card__title">Geografía Colombia</h2>
+    <p class="admin-hint" style="margin-bottom:0.75rem">
+        <?= (int) $geoConteos['departamentos'] ?> departamentos ·
+        <?= (int) $geoConteos['ciudades'] ?> ciudades ·
+        <?= (int) $geoConteos['barrios'] ?> barrios en BD
+    </p>
+    <?php if ($geoUltimoLog): ?>
+        <p class="admin-hint">
+            Última actualización:
+            <strong><?= e(date('d/m/Y H:i', strtotime($geoUltimoLog['fecha']))) ?></strong>
+            — <?= e($geoUltimoLog['resultado'] ?? '') ?>
+        </p>
+    <?php else: ?>
+        <p class="admin-hint">Aún no hay registros de actualización automática.</p>
+    <?php endif; ?>
+    <div class="btn-group" style="margin-top:0.75rem">
+        <form method="post" style="display:inline">
+            <input type="hidden" name="csrf" value="<?= e(adminCsrfToken()) ?>">
+            <input type="hidden" name="action" value="actualizar_geografia">
+            <button type="submit" class="btn btn--gold">Actualizar geografía ahora</button>
+        </form>
+        <a href="importar-geografia.php" class="btn btn--ghost">Importar / configurar</a>
+    </div>
+    <p class="admin-hint" style="margin-top:0.75rem">
+        Cron anual sugerido (Hostinger): <code>0 3 1 1 * php …/scripts/actualizar-geografia.php</code>
+    </p>
+</div>
 <div class="admin-card">
     <h2 class="admin-card__title">Contacto en la web</h2>
     <p class="admin-hint" style="margin-bottom:0.75rem">

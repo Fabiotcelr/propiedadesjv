@@ -564,6 +564,7 @@ body.admin-body {
 }
 
 .alert--ok { background: #ecfdf5; color: var(--success); border: 1px solid #a7f3d0; }
+.alert--warn { background: #fffbeb; color: #92400e; border: 1px solid #fcd34d; }
 .alert--err { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
 
 .admin-validation-banner ul {
@@ -1020,4 +1021,208 @@ textarea.is-invalid {
 
 .leaflet-container {
     font-family: var(--font-body, 'Plus Jakarta Sans', sans-serif);
+}
+
+/* Import CSV + fotos por lote */
+.admin-import-help ol {
+    margin: 0.75rem 0 0 1.25rem;
+    line-height: 1.7;
+}
+
+.admin-import-steps li + li {
+    margin-top: 0.35rem;
+}
+
+.admin-import-preview tr.is-error {
+    background: #fef2f2;
+}
+
+.admin-import-preview tr.is-error td {
+    color: #991b1b;
+}
+
+.admin-import-errors {
+    margin: 0;
+    padding-left: 1.1rem;
+    font-size: 0.85rem;
+    color: #b91c1c;
+}
+
+.badge--ok {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: #ecfdf5;
+    color: #047857;
+}
+
+.badge--err {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.badge--warn {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: #fffbeb;
+    color: #b45309;
+}
+
+.admin-duplicate-banner__actions {
+    margin-top: 0.75rem;
+}
+
+.admin-import-preview tr.is-warn {
+    background: #fffbeb;
+}
+
+.admin-import-similar {
+    font-size: 0.85rem;
+    color: #92400e;
+}
+
+.barrio-suggest {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 2px);
+    z-index: 20;
+    margin: 0;
+    padding: 0.35rem 0;
+    list-style: none;
+    background: var(--white, #fff);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.form-field--barrio {
+    position: relative;
+}
+
+.barrio-suggest li {
+    padding: 0.45rem 0.85rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.barrio-suggest li:hover,
+.barrio-suggest li:focus {
+    background: var(--gold-dim, rgba(201, 168, 76, 0.12));
+    outline: none;
+}
+
+.admin-import-fotos-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.admin-import-foto-card__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.admin-import-foto-card__title {
+    font-size: 1.05rem;
+    margin: 0.25rem 0 0;
+}
+
+.admin-dropzone {
+    position: relative;
+    border: 2px dashed var(--border);
+    border-radius: 14px;
+    padding: 1.75rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+    background: var(--bg);
+}
+
+.admin-dropzone:hover,
+.admin-dropzone.is-dragover {
+    border-color: var(--gold);
+    background: var(--gold-dim, rgba(201, 168, 76, 0.08));
+}
+
+.admin-dropzone.is-full {
+    opacity: 0.55;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.admin-dropzone.is-uploading {
+    pointer-events: none;
+}
+
+.admin-dropzone__inner svg {
+    width: 36px;
+    height: 36px;
+    margin: 0 auto 0.65rem;
+    color: var(--gold-dark);
+}
+
+.admin-dropzone__inner p {
+    margin: 0.15rem 0;
+}
+
+.admin-dropzone__progress {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 0.75rem;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.admin-dropzone__bar {
+    height: 100%;
+    width: 0;
+    background: var(--gold);
+    transition: width 0.25s ease;
+}
+
+.admin-dropzone__thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.admin-dropzone__thumb {
+    width: 72px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+}
+
+.admin-dropzone__msg.is-error {
+    color: #b91c1c;
+}
+
+@media (max-width: 768px) {
+    .admin-import-foto-card__head {
+        flex-direction: column;
+    }
 }
