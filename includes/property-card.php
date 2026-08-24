@@ -11,11 +11,16 @@ $tituloCompleto = (string) ($p['titulo'] ?? '');
 $tituloCard = tituloTarjetaPropiedad($p);
 $ubicacionCompleta = ubicacionPropiedad($p);
 $ubicacionCard = ubicacionTarjetaPropiedad($p);
+$esDestacada = !empty($cardDestacada) || (int) ($p['destacada'] ?? 0) === 1;
+$cardDestacada = false;
 ?>
 <article class="property-card">
     <a href="<?= e($detalleUrl) ?>" class="property-card__media">
-        <img src="<?= e($img) ?>" alt="<?= e($p['titulo']) ?>" loading="lazy" width="640" height="480">
+        <img src="<?= e($img) ?>" alt="<?= e($p['titulo']) ?>" loading="lazy" decoding="async" width="640" height="480">
         <span class="badge <?= $opClass ?>"><?= e(etiquetaOperacion($p['tipo'])) ?></span>
+        <?php if ($esDestacada): ?>
+            <span class="badge badge--featured">Destacado</span>
+        <?php endif; ?>
     </a>
     <div class="property-card__body">
         <span class="property-card__cat mono-label"><?= e(etiquetaCategoriaPropiedad($p)) ?></span>

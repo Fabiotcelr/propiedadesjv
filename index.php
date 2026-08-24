@@ -1,6 +1,6 @@
 <?php
 /**
- * Inicio — Propiedades destacadas desde MySQL (tabla propiedades)
+ * Inicio — buscador, destacadas, venta, arriendo, valores y contacto.
  */
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/functions.php';
@@ -9,37 +9,81 @@ require_once __DIR__ . '/data/colombia.php';
 $pageTitle = 'Inicio';
 $navActive = '';
 $bodyClass = 'page-home';
+$pageDescription = 'Compra, vende o arrienda con Inmobiliaria JV. Casas, apartamentos y locales en las mejores zonas de Colombia.';
 
 $destacadas = [];
+$enVenta = [];
+$enArriendo = [];
+$totalVenta = 0;
+$totalArriendo = 0;
+$ciudades = [];
+$hayArriendo = false;
 $dbError = null;
 $heroBanner = null;
 $heroImagen = heroBannerDefaultUrl();
 
+$fVenta = parseFiltrosHomeSeccion('v', 'venta');
+$fArriendo = parseFiltrosHomeSeccion('a', 'arriendo');
+
+$contactoOk = isset($_GET['contacto']) && $_GET['contacto'] === 'ok';
+$contactoError = null;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['home_contacto'])) {
+    $nombre = trim((string) ($_POST['nombre'] ?? ''));
+    $email = trim((string) ($_POST['email'] ?? ''));
+    $telefono = trim((string) ($_POST['telefono'] ?? ''));
+    $mensaje = trim((string) ($_POST['mensaje'] ?? ''));
+
+    if ($nombre === '') {
+        $contactoError = 'Indica tu nombre para agendar la cita.';
+    } elseif ($telefono === '' && ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL))) {
+        $contactoError = 'Deja un teléfono o un correo válido.';
+    } elseif ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $contactoError = 'Revisa el correo electrónico.';
+    } else {
+        if ($mensaje === '') {
+            $mensaje = 'Solicitud de cita desde la página de inicio.';
+        }
+        $ok = guardarContacto($conn, [
+            'propiedad_id' => null,
+            'nombre' => $nombre,
+            'email' => $email,
+            'telefono' => $telefono,
+            'interes' => 'cita',
+            'mensaje' => $mensaje,
+            'origen' => 'inicio',
+        ]);
+        if ($ok) {
+            header('Location: index.php?contacto=ok#contacto');
+            exit;
+        }
+        $contactoError = 'No se pudo enviar. Intenta por WhatsApp.';
+    }
+}
+
 try {
     $heroBanner = obtenerBannerHero($conn);
     $heroImagen = bannerImagenUrl($heroBanner);
-    $sqlDestacadas = 'SELECT id, titulo, descripcion, ciudad, barrio, tipo, categoria, precio, moneda,
-            habitaciones, banos, area_m2, area_total_m2, area_construida_m2,
-            parqueadero, foto_principal, whatsapp
-        FROM propiedades
-        WHERE (activo = 1 OR activo IS NULL) AND destacada = 1
-        ORDER BY created_at DESC LIMIT ' . (int) PROPS_FEATURED;
-    $resDest = @$conn->query($sqlDestacadas);
-    if ($resDest) {
-        while ($row = $resDest->fetch_assoc()) {
-            $destacadas[] = $row;
-        }
-    }
-    if (count($destacadas) === 0) {
-        $fDestacadas = [
-            'q' => '', 'ciudad' => '', 'operacion' => '', 'categoria' => '',
-            'precio_min' => '', 'precio_max' => '', 'habitaciones' => '', 'page' => 1,
-        ];
-        $result = listarPropiedades($conn, $fDestacadas, PROPS_FEATURED, 1);
-        $destacadas = $result['items'];
+    $ciudades = ciudadesDisponibles($conn);
+    $destacadas = listarPropiedadesDestacadas($conn, PROPS_FEATURED);
+
+    $resVenta = listarPropiedades($conn, $fVenta, PROPS_HOME_GRID, 1);
+    $enVenta = $resVenta['items'];
+    $totalVenta = $resVenta['total'];
+
+    $hayArriendo = contarPorOperacion($conn, 'arriendo') > 0;
+    if ($hayArriendo) {
+        $resArriendo = listarPropiedades($conn, $fArriendo, PROPS_HOME_GRID, 1);
+        $enArriendo = $resArriendo['items'];
+        $totalArriendo = $resArriendo['total'];
     }
 } catch (Throwable $e) {
     $dbError = true;
+}
+
+$heroOperacion = trim((string) ($_GET['operacion'] ?? 'venta'));
+if (!isset(operaciones()[$heroOperacion])) {
+    $heroOperacion = 'venta';
 }
 
 require __DIR__ . '/includes/header.php';
@@ -49,7 +93,7 @@ require __DIR__ . '/includes/header.php';
     <div class="hero-home__media" aria-hidden="true">
         <img
             src="<?= e($heroImagen) ?>"
-            alt="<?= e($heroBanner['titulo'] ?? 'Inmobiliaria JV') ?>"
+            alt=""
             width="1920"
             height="1080"
             fetchpriority="high"
@@ -65,165 +109,198 @@ require __DIR__ . '/includes/header.php';
             </p>
             <div class="btn-group hero-home__actions">
                 <a href="propiedades.php" class="btn btn--gold">Ver propiedades</a>
-                <a href="contacto.php" class="btn btn--outline">Agendar cita</a>
+                <a href="#contacto" class="btn btn--outline">Agendar cita</a>
             </div>
         </div>
+
         <form class="hero-search" method="get" action="propiedades.php" aria-label="Buscar propiedades">
+            <div class="hero-search__tabs" role="radiogroup" aria-label="Tipo de operación">
+                <?php foreach (operaciones() as $k => $label): ?>
+                    <label class="hero-search__tab">
+                        <input type="radio" name="operacion" value="<?= e($k) ?>"<?= $heroOperacion === $k ? ' checked' : '' ?>>
+                        <span><?= e($label) ?></span>
+                    </label>
+                <?php endforeach; ?>
+            </div>
             <div class="hero-search__grid">
                 <?php
                 renderColombiaUbicacion([
                     'prefix' => 'hero',
                     'split' => true,
-                    'departamento_label' => 'Departamento',
+                    'departamento_label' => 'Ubicación',
                     'ciudad_label' => 'Ciudad',
-                    'departamento_empty' => 'Todos',
+                    'departamento_empty' => 'Departamento',
                     'ciudad_empty' => 'Todas las ciudades',
                 ]);
                 ?>
                 <div>
-                    <label for="hero-operacion">Tipo</label>
-                    <select name="operacion" id="hero-operacion">
-                        <option value="">Venta o arriendo</option>
-                        <?php foreach (operaciones() as $k => $label): ?>
-                            <option value="<?= e($k) ?>"><?= e($label) ?></option>
-                        <?php endforeach; ?>
-                    </select>
-                </div>
-                <div>
                     <label for="hero-precio">Precio máximo</label>
-                    <input type="number" name="precio_max" id="hero-precio" placeholder="Ej. 500000000" min="0" step="1000000">
+                    <input type="number" name="precio_max" id="hero-precio" placeholder="Ej. 500000000" min="0" step="1000000" inputmode="numeric">
                 </div>
                 <div class="hero-search__submit">
-                    <button type="submit" class="btn btn--gold">Buscar</button>
+                    <button type="submit" class="btn btn--gold" enterkeyhint="search">Buscar</button>
                 </div>
             </div>
         </form>
     </div>
 </section>
 
-<section class="section section--white" id="destacadas">
+<?php if ($dbError): ?>
+    <section class="section">
+        <div class="container">
+            <div class="alert alert--error">No se pudo conectar a MySQL. Revisa tu archivo <code>.env</code>.</div>
+        </div>
+    </section>
+<?php endif; ?>
+
+<?php if (!$dbError && $destacadas !== []): ?>
+<section class="section home-featured" id="destacadas">
     <div class="container">
-        <header class="section-head section-head--center">
-            <span class="section-eyebrow">Selección JV</span>
-            <h2 class="section-title">Propiedades destacadas</h2>
-            <p class="section-desc">Inmuebles curados desde nuestra base de datos. Cada ficha con información real y contacto directo.</p>
+        <header class="section-head section-head--row section-head--on-dark">
+            <div>
+                <span class="section-eyebrow">En venta</span>
+                <h2 class="section-title">Propiedades destacadas</h2>
+                <p class="section-desc">Inmuebles seleccionados a mano: ubicación, precio y metros claros en cada ficha.</p>
+            </div>
+            <a href="propiedades.php?operacion=venta" class="section-head__link">Ver todas →</a>
         </header>
 
-        <?php if ($dbError): ?>
-            <div class="alert alert--error">No se pudo conectar a MySQL. Revisa tu archivo <code>.env</code>.</div>
-        <?php elseif (empty($destacadas)): ?>
-            <div class="empty-state">
-                <strong>Aún no hay propiedades publicadas</strong>
-                <p>Agrega registros en la tabla <code>propiedades</code> para verlas aquí.</p>
-            </div>
-        <?php else: ?>
-            <div class="properties-grid">
+        <div class="home-carousel" data-carousel>
+            <button type="button" class="home-carousel__nav home-carousel__nav--prev" data-carousel-prev aria-label="Anterior">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="home-carousel__track" data-carousel-track>
                 <?php foreach ($destacadas as $p) {
+                    $cardDestacada = true;
                     include __DIR__ . '/includes/property-card.php';
                 } ?>
             </div>
-            <p style="text-align:center;margin-top:2.5rem">
-                <a href="propiedades.php" class="btn btn--outline-dark">Ver todas las propiedades</a>
-            </p>
-        <?php endif; ?>
+            <button type="button" class="home-carousel__nav home-carousel__nav--next" data-carousel-next aria-label="Siguiente">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </div>
     </div>
 </section>
+<?php endif; ?>
 
-<section class="section">
+<?php if (!$dbError): ?>
+    <?php
+    $homeSec = [
+        'id' => 'venta',
+        'prefix' => 'v',
+        'operacion' => 'venta',
+        'items' => $enVenta,
+        'total' => $totalVenta,
+        'filtros' => $fVenta,
+        'ciudades' => $ciudades,
+        'eyebrow' => 'Catálogo',
+        'title' => 'Propiedades en venta',
+        'white' => $destacadas === [],
+    ];
+    require __DIR__ . '/includes/home-listings.php';
+    ?>
+
+    <?php if ($hayArriendo): ?>
+        <?php
+        $homeSec = [
+            'id' => 'arriendo',
+            'prefix' => 'a',
+            'operacion' => 'arriendo',
+            'items' => $enArriendo,
+            'total' => $totalArriendo,
+            'filtros' => $fArriendo,
+            'ciudades' => $ciudades,
+            'eyebrow' => 'Catálogo',
+            'title' => 'Propiedades en arriendo',
+            'white' => $destacadas !== [],
+        ];
+        require __DIR__ . '/includes/home-listings.php';
+        ?>
+    <?php endif; ?>
+<?php endif; ?>
+
+<?php
+$valuesWhite = $hayArriendo ? ($destacadas === []) : ($destacadas !== []);
+?>
+<section class="section<?= $valuesWhite ? ' section--white' : '' ?>" id="por-que">
     <div class="container">
         <header class="section-head section-head--center">
-            <span class="section-eyebrow">Qué hacemos</span>
-            <h2 class="section-title">Servicios integrales</h2>
+            <span class="section-eyebrow">Inmobiliaria JV</span>
+            <h2 class="section-title">¿Por qué elegirnos?</h2>
+            <p class="section-desc">Un equipo pequeño, independiente y obsesionado con el detalle. Te acompañamos sin presión y con números claros.</p>
         </header>
-        <div class="services-grid">
-            <article class="service-card">
-                <svg class="service-card__icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75"/></svg>
-                <h3>Compra asesorada</h3>
-                <p>Te acompañamos desde la búsqueda hasta la escritura, con criterio y sin presión.</p>
+        <div class="values-grid values-grid--home">
+            <article class="value-card">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+                <h3>Asesoría personalizada</h3>
+                <p>Conoces quién te atiende. WhatsApp directo y recomendaciones honestas, aunque no sean las que querías oír.</p>
             </article>
-            <article class="service-card">
-                <svg class="service-card__icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <h3>Venta estratégica</h3>
-                <p>Valoración realista, fotografía y difusión para cerrar al mejor precio posible.</p>
+            <article class="value-card">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <h3>Más de 12 años</h3>
+                <p>Experiencia en Medellín y el Valle de Aburrá acompañando familias e inversionistas en compra, venta y arriendo.</p>
             </article>
-            <article class="service-card">
-                <svg class="service-card__icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/></svg>
-                <h3>Arriendo seguro</h3>
-                <p>Filtramos inquilinos y gestionamos contratos con claridad legal y comercial.</p>
+            <article class="value-card">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
+                <h3>Transparencia</h3>
+                <p>Precios, condiciones y zona analizados antes de recomendar. Sin humo: cada ficha existe y está disponible.</p>
             </article>
-        </div>
-        <p style="text-align:center;margin-top:2rem">
-            <a href="servicios.php" class="text-link">Conocer todos los servicios →</a>
-        </p>
-    </div>
-</section>
-
-<section class="stats">
-    <div class="container stats__grid">
-        <div class="stat">
-            <p class="stat__num">150<span>+</span></p>
-            <p class="stat__label">Propiedades gestionadas</p>
-        </div>
-        <div class="stat">
-            <p class="stat__num">12</p>
-            <p class="stat__label">Años de experiencia</p>
-        </div>
-        <div class="stat">
-            <p class="stat__num">98<span>%</span></p>
-            <p class="stat__label">Clientes satisfechos</p>
+            <article class="value-card">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/></svg>
+                <h3>Respuesta rápida</h3>
+                <p>Agenda una cita o escríbenos por WhatsApp. Te respondemos en horario hábil, sin call center ni bots.</p>
+            </article>
         </div>
     </div>
 </section>
 
-<section class="section section--white">
-    <div class="container split">
-        <div class="split__media">
-            <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=800&q=85" alt="Equipo Inmobiliaria JV en Medellín" width="800" height="1000">
-        </div>
-        <div class="split__content">
-            <span class="section-eyebrow">Sobre nosotros</span>
-            <h2 class="section-title">Inmobiliaria JV nació en Medellín para hacer las cosas distinto</h2>
-            <p>Somos un equipo pequeño, independiente y obsesionado con el detalle. No vendemos humo: analizamos cada zona, cada precio y cada expectativa antes de recomendar un inmueble.</p>
-            <p>Creemos que comprar o vender una propiedad es una de las decisiones más importantes de la vida. Por eso priorizamos la transparencia, la disponibilidad y un trato cercano.</p>
-            <a href="nosotros.php" class="btn btn--navy" style="margin-top:1rem">Nuestra historia</a>
-        </div>
-    </div>
-</section>
-
-<section class="section">
+<section class="section home-cta-section" id="contacto">
     <div class="container">
-        <header class="section-head section-head--center">
-            <span class="section-eyebrow">Testimonios</span>
-            <h2 class="section-title">Lo que dicen nuestros clientes</h2>
-        </header>
-        <div class="testimonials-grid">
-            <article class="testimonial">
-                <p class="testimonial__stars">★★★★★</p>
-                <blockquote>«Vendimos nuestro apartamento en El Poblado en menos de dos meses. JV fue claro con los números desde el primer día.»</blockquote>
-                <cite><strong>Mariana &amp; Andrés</strong> Vendedores — Medellín</cite>
-            </article>
-            <article class="testimonial">
-                <p class="testimonial__stars">★★★★★</p>
-                <blockquote>«Llegamos desde Bogotá sin conocer la ciudad. Nos guiaron barrio por barrio hasta encontrar exactamente lo que buscábamos.»</blockquote>
-                <cite><strong>Carlos R.</strong> Comprador — Envigado</cite>
-            </article>
-            <article class="testimonial">
-                <p class="testimonial__stars">★★★★★</p>
-                <blockquote>«Arrendamos local comercial con contrato impecable. Respuesta rápida por WhatsApp y sin sorpresas en la letra pequeña.»</blockquote>
-                <cite><strong>Inversiones LM</strong> Arrendador — Laureles</cite>
-            </article>
-        </div>
-    </div>
-</section>
-
-<section class="section section--white">
-    <div class="container">
-        <div class="cta-banner">
-            <div>
-                <h2>¿Listo para dar el siguiente paso?</h2>
-                <p>Agenda una cita sin compromiso. Te escuchamos y te proponemos opciones con sentido.</p>
+        <div class="home-cta">
+            <div class="home-cta__copy">
+                <span class="section-eyebrow">Hablemos</span>
+                <h2 class="section-title">¿Listo para dar el siguiente paso?</h2>
+                <p>Déjanos tus datos y te contactamos. También puedes escribirnos ahora mismo por WhatsApp.</p>
+                <a href="<?= e(whatsappLink(null, 'Hola, quiero agendar una cita con Inmobiliaria JV.')) ?>"
+                   class="btn btn--wa home-cta__wa"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.435 9.884-9.883 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                    WhatsApp directo
+                </a>
             </div>
-            <a href="contacto.php" class="btn btn--gold">Contactar ahora</a>
+
+            <div class="home-cta__form">
+                <?php if ($contactoOk): ?>
+                    <div class="alert alert--success">Gracias. Recibimos tus datos y te contactaremos pronto.</div>
+                <?php else: ?>
+                    <?php if ($contactoError): ?>
+                        <div class="alert alert--error"><?= e($contactoError) ?></div>
+                    <?php endif; ?>
+                    <form method="post" action="index.php#contacto" class="home-contact-form">
+                        <input type="hidden" name="home_contacto" value="1">
+                        <div class="form-field">
+                            <label for="home-nombre">Nombre *</label>
+                            <input type="text" id="home-nombre" name="nombre" required autocomplete="name" value="<?= e($_POST['nombre'] ?? '') ?>">
+                        </div>
+                        <div class="home-contact-form__row">
+                            <div class="form-field">
+                                <label for="home-telefono">Teléfono</label>
+                                <input type="tel" id="home-telefono" name="telefono" autocomplete="tel" inputmode="tel" value="<?= e($_POST['telefono'] ?? '') ?>">
+                            </div>
+                            <div class="form-field">
+                                <label for="home-email">Email</label>
+                                <input type="email" id="home-email" name="email" autocomplete="email" value="<?= e($_POST['email'] ?? '') ?>">
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label for="home-mensaje">¿Qué buscas?</label>
+                            <textarea id="home-mensaje" name="mensaje" rows="3" placeholder="Cuéntanos en pocas líneas…"><?= e($_POST['mensaje'] ?? '') ?></textarea>
+                        </div>
+                        <button type="submit" class="btn btn--gold" style="width:100%">Agendar cita</button>
+                    </form>
+                <?php endif; ?>
+            </div>
         </div>
     </div>
 </section>

@@ -8,10 +8,11 @@
     var navToggle = document.getElementById('nav-toggle');
     var siteNav = document.getElementById('site-nav');
 
-    /* Header scroll — solo inicio: transparente → navy a los 80px */
+    /* Header scroll — inicio: transparente → navy */
     function onScroll() {
         if (!header || !document.body.classList.contains('page-home')) return;
-        header.classList.toggle('is-scrolled', window.scrollY > 80);
+        var umbral = window.matchMedia('(max-width: 768px)').matches ? 24 : 80;
+        header.classList.toggle('is-scrolled', window.scrollY > umbral);
     }
 
     if (document.body.classList.contains('page-home')) {
@@ -37,7 +38,7 @@
     }
 
     /* Animación suave al entrar en viewport */
-    var revealEls = document.querySelectorAll('.property-card, .service-card, .testimonial, .stat');
+    var revealEls = document.querySelectorAll('.properties-grid .property-card, .service-card, .testimonial, .stat, .value-card');
     if ('IntersectionObserver' in window && revealEls.length) {
         revealEls.forEach(function (el) {
             el.style.opacity = '0';
@@ -152,4 +153,31 @@
             });
         }
     }
+
+    /* Carrusel horizontal (destacadas) */
+    document.querySelectorAll('[data-carousel]').forEach(function (root) {
+        var track = root.querySelector('[data-carousel-track]');
+        var prev = root.querySelector('[data-carousel-prev]');
+        var next = root.querySelector('[data-carousel-next]');
+        if (!track) return;
+
+        function step() {
+            var card = track.querySelector('.property-card');
+            if (!card) return 280;
+            var styles = window.getComputedStyle(track);
+            var gap = parseFloat(styles.columnGap || styles.gap) || 20;
+            return card.getBoundingClientRect().width + gap;
+        }
+
+        if (prev) {
+            prev.addEventListener('click', function () {
+                track.scrollBy({ left: -step(), behavior: 'smooth' });
+            });
+        }
+        if (next) {
+            next.addEventListener('click', function () {
+                track.scrollBy({ left: step(), behavior: 'smooth' });
+            });
+        }
+    });
 })();

@@ -12,6 +12,7 @@ define('SITE_ADDRESS', 'Medellín, Antioquia, Colombia');
 
 define('PROPS_PER_PAGE', 9);
 define('PROPS_FEATURED', 6);
+define('PROPS_HOME_GRID', 8);
 
 define('ASSETS', 'assets');
 define('DEFAULT_PROPERTY_IMG', 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200&q=85');

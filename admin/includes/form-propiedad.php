@@ -204,7 +204,7 @@ $inv = static fn (string $f): string => adminInvalidClass($fieldErrors, $f);
             </label>
             <label class="form-check">
                 <input type="checkbox" name="destacada" value="1"<?= ($d['destacada'] ?? 0) ? ' checked' : '' ?>>
-                <span>Destacada en el inicio</span>
+                <span>Destacada en el carrusel del inicio (hasta <?= (int) PROPS_FEATURED ?> visibles)</span>
             </label>
         </div>
     </div>

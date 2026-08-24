@@ -445,7 +445,7 @@ function buildPropiedadesSql(array $f, bool $countOnly = false): array
         ? 'SELECT COUNT(*) AS total FROM propiedades WHERE ' . activoWhere()
         : 'SELECT id, titulo, descripcion, ciudad, barrio, tipo, categoria, precio, moneda,
                   habitaciones, banos, area_m2, area_total_m2, area_construida_m2,
-                  parqueadero, estrato, foto_principal, whatsapp
+                  parqueadero, estrato, foto_principal, whatsapp, destacada
            FROM propiedades WHERE ' . activoWhere();
 
     $params = [];
@@ -513,6 +513,128 @@ function ejecutarStmt(mysqli $conn, string $sql, array $params, string $types): 
     $res = $stmt->get_result();
     $stmt->close();
     return $res;
+}
+
+/** Filtros vacíos para listados (home, destacadas, catálogo). */
+function filtrosBase(array $overrides = []): array
+{
+    return array_merge([
+        'q' => '',
+        'ciudad' => '',
+        'operacion' => '',
+        'categoria' => '',
+        'precio_min' => '',
+        'precio_max' => '',
+        'habitaciones' => '',
+        'page' => 1,
+    ], $overrides);
+}
+
+/** Rangos de precio para filtros rápidos del inicio. */
+function rangosPrecioHome(string $operacion): array
+{
+    if ($operacion === 'arriendo') {
+        return [
+            '' => 'Cualquier precio',
+            '0-1500000' => 'Hasta $ 1.500.000',
+            '1500000-3000000' => '$ 1,5 – 3 millones',
+            '3000000-6000000' => '$ 3 – 6 millones',
+            '6000000-' => 'Más de $ 6 millones',
+        ];
+    }
+
+    return [
+        '' => 'Cualquier precio',
+        '0-200000000' => 'Hasta $ 200 millones',
+        '200000000-500000000' => '$ 200 – 500 millones',
+        '500000000-1000000000' => '$ 500 millones – $ 1.000',
+        '1000000000-' => 'Más de $ 1.000 millones',
+    ];
+}
+
+/** Aplica un rango "min-max" (extremos vacíos permitidos) a los filtros. */
+function aplicarRangoPrecio(array $f, string $rango): array
+{
+    $rango = trim($rango);
+    if ($rango === '' || !preg_match('/^(\d*)-(\d*)$/', $rango, $m)) {
+        return $f;
+    }
+    if ($m[1] !== '') {
+        $f['precio_min'] = $m[1];
+    }
+    if ($m[2] !== '') {
+        $f['precio_max'] = $m[2];
+    }
+
+    return $f;
+}
+
+function parseFiltrosHomeSeccion(string $prefix, string $operacion): array
+{
+    $rango = trim((string) ($_GET[$prefix . '_precio'] ?? ''));
+    $f = filtrosBase([
+        'ciudad' => trim((string) ($_GET[$prefix . '_ciudad'] ?? '')),
+        'operacion' => $operacion,
+        'categoria' => trim((string) ($_GET[$prefix . '_tipo'] ?? '')),
+    ]);
+
+    return aplicarRangoPrecio($f, $rango);
+}
+
+function valorFiltroHome(string $prefix, string $campo): string
+{
+    return trim((string) ($_GET[$prefix . '_' . $campo] ?? ''));
+}
+
+function urlCatalogo(array $f): string
+{
+    $q = array_filter([
+        'operacion' => $f['operacion'] ?? '',
+        'ciudad' => $f['ciudad'] ?? '',
+        'categoria' => $f['categoria'] ?? '',
+        'precio_min' => $f['precio_min'] ?? '',
+        'precio_max' => $f['precio_max'] ?? '',
+    ], static fn ($v) => $v !== '' && $v !== null);
+
+    return 'propiedades.php' . ($q !== [] ? '?' . http_build_query($q) : '');
+}
+
+/** Solo inmuebles marcados como destacada=1 en el panel (sin fallback). */
+function listarPropiedadesDestacadas(mysqli $conn, int $limit = 6): array
+{
+    $limit = max(1, min(12, $limit));
+    $sql = 'SELECT id, titulo, descripcion, ciudad, barrio, tipo, categoria, precio, moneda,
+            habitaciones, banos, area_m2, area_total_m2, area_construida_m2,
+            parqueadero, foto_principal, whatsapp, destacada
+        FROM propiedades
+        WHERE ' . activoWhere() . ' AND destacada = 1
+        ORDER BY created_at DESC LIMIT ' . $limit;
+    $res = @$conn->query($sql);
+    $items = [];
+    if ($res) {
+        while ($row = $res->fetch_assoc()) {
+            $items[] = $row;
+        }
+    }
+
+    return $items;
+}
+
+function contarPorOperacion(mysqli $conn, string $operacion): int
+{
+    if (!isset(operaciones()[$operacion])) {
+        return 0;
+    }
+    $stmt = $conn->prepare('SELECT COUNT(*) AS total FROM propiedades WHERE ' . activoWhere() . ' AND tipo = ?');
+    if (!$stmt) {
+        return 0;
+    }
+    $stmt->bind_param('s', $operacion);
+    $stmt->execute();
+    $row = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+
+    return (int) ($row['total'] ?? 0);
 }
 
 /** @return array{items: array, total: int, pages: int} */
