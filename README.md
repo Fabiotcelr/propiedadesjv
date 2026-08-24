@@ -12,7 +12,4 @@ php scripts/crear_admin.php
 
 4. Abre `http://localhost/inmobijv/inmobijv-/admin/login.php` e inicia sesión.
 
-Credenciales por defecto del script (cámbialas después):
 
-- Email: `admin@inmobiliariajv.com`
-- Contraseña: `Admin123!`
