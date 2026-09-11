@@ -16,12 +16,14 @@ $error = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $nombre = trim($_POST['nombre'] ?? '');
     $email = trim($_POST['email'] ?? '');
-    $telefono = trim($_POST['telefono'] ?? '');
+    $telefono = telefonoCompletoDesdePost();
     $interes = trim($_POST['interes'] ?? '');
     $mensaje = trim($_POST['mensaje'] ?? '');
 
     if ($nombre === '' || $email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = 'Indica tu nombre y un correo válido.';
+    } elseif (!telefonoPostEsValido()) {
+        $error = 'Indica tu teléfono y el código de área.';
     } elseif ($mensaje === '') {
         $error = 'Cuéntanos en qué podemos ayudarte.';
     } else {
@@ -34,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'interes' => $interes !== '' ? $interes : null,
             'mensaje' => $mensaje,
             'origen' => 'contacto',
+            'tipo_accion' => 'contactar',
         ]);
         $enviado = $ok;
         if (!$ok) {
@@ -81,17 +84,14 @@ require __DIR__ . '/includes/header.php';
 
                 <form method="post" action="contacto.php" novalidate>
                     <div class="form-field">
-                        <label for="nombre">Nombre completo *</label>
+                        <label for="nombre">Nombre o nombre y apellido *</label>
                         <input type="text" id="nombre" name="nombre" required value="<?= e($_POST['nombre'] ?? '') ?>">
                     </div>
                     <div class="form-field">
-                        <label for="email">Email *</label>
+                        <label for="email">Correo electrónico *</label>
                         <input type="email" id="email" name="email" required value="<?= e($_POST['email'] ?? '') ?>">
                     </div>
-                    <div class="form-field">
-                        <label for="telefono">Teléfono</label>
-                        <input type="tel" id="telefono" name="telefono" value="<?= e($_POST['telefono'] ?? '') ?>">
-                    </div>
+                    <?php renderCampoTelefono('telefono', 'Teléfono *'); ?>
                     <div class="form-field">
                         <label for="interes">Interés</label>
                         <select id="interes" name="interes">

@@ -443,7 +443,7 @@ function buildPropiedadesSql(array $f, bool $countOnly = false): array
 {
     $sql = $countOnly
         ? 'SELECT COUNT(*) AS total FROM propiedades WHERE ' . activoWhere()
-        : 'SELECT id, titulo, descripcion, ciudad, barrio, tipo, categoria, precio, moneda,
+        : 'SELECT id, codigo, titulo, descripcion, ciudad, barrio, tipo, categoria, precio, moneda,
                   habitaciones, banos, area_m2, area_total_m2, area_construida_m2,
                   parqueadero, estrato, foto_principal, whatsapp, destacada
            FROM propiedades WHERE ' . activoWhere();
@@ -603,7 +603,7 @@ function urlCatalogo(array $f): string
 function listarPropiedadesDestacadas(mysqli $conn, int $limit = 6): array
 {
     $limit = max(1, min(12, $limit));
-    $sql = 'SELECT id, titulo, descripcion, ciudad, barrio, tipo, categoria, precio, moneda,
+    $sql = 'SELECT id, codigo, titulo, descripcion, ciudad, barrio, tipo, categoria, precio, moneda,
             habitaciones, banos, area_m2, area_total_m2, area_construida_m2,
             parqueadero, foto_principal, whatsapp, destacada
         FROM propiedades
@@ -776,6 +776,71 @@ function e(string $s): string
     return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 }
 
+function codigosPaisTelefono(): array
+{
+    return [
+        '+57' => '(+57) Colombia',
+        '+1' => '(+1) EE.UU. / Canadá',
+        '+52' => '(+52) México',
+        '+34' => '(+34) España',
+        '+51' => '(+51) Perú',
+        '+593' => '(+593) Ecuador',
+        '+58' => '(+58) Venezuela',
+        '+54' => '(+54) Argentina',
+        '+56' => '(+56) Chile',
+        '+507' => '(+507) Panamá',
+    ];
+}
+
+function normalizarCodigoPais(?string $codigo): string
+{
+    $codigo = trim((string) $codigo);
+
+    return isset(codigosPaisTelefono()[$codigo]) ? $codigo : '+57';
+}
+
+function telefonoCompletoDesdePost(?array $post = null): string
+{
+    $post = $post ?? $_POST;
+    $codigo = normalizarCodigoPais($post['codigo_pais'] ?? '+57');
+    $num = preg_replace('/\D/', '', (string) ($post['telefono'] ?? '')) ?? '';
+
+    return $num !== '' ? $codigo . ' ' . $num : '';
+}
+
+function telefonoPostEsValido(?array $post = null): bool
+{
+    $post = $post ?? $_POST;
+    $num = preg_replace('/\D/', '', (string) ($post['telefono'] ?? '')) ?? '';
+
+    return strlen($num) >= 7;
+}
+
+function renderSelectCodigoPais(string $id, string $selected = '+57'): void
+{
+    echo '<select id="' . e($id) . '" name="codigo_pais" required aria-label="Código de área">';
+    foreach (codigosPaisTelefono() as $code => $label) {
+        $sel = $selected === $code ? ' selected' : '';
+        echo '<option value="' . e($code) . '"' . $sel . '>' . e($label) . '</option>';
+    }
+    echo '</select>';
+}
+
+function renderCampoTelefono(string $id, string $label = 'Teléfono *'): void
+{
+    $selected = normalizarCodigoPais($_POST['codigo_pais'] ?? '+57');
+    $valor = (string) ($_POST['telefono'] ?? '');
+    ?>
+    <div class="form-field">
+        <label for="<?= e($id) ?>"><?= e($label) ?></label>
+        <div class="phone-field">
+            <?php renderSelectCodigoPais($id . '-codigo', $selected); ?>
+            <input type="tel" id="<?= e($id) ?>" name="telefono" required autocomplete="tel" inputmode="tel" placeholder="300 000 0000" value="<?= e($valor) ?>">
+        </div>
+    </div>
+    <?php
+}
+
 /** Título del modal: "Apartamento en Venta, LAS PALMAS, Medellín" */
 function tituloContactoModal(array $p): string
 {
@@ -811,30 +876,93 @@ function guardarConsultaPropiedad(mysqli $conn, array $data): bool
     }
 }
 
+function tiposAccionContacto(): array
+{
+    return [
+        'llamar' => 'Llamar',
+        'contactar' => 'Hablar',
+    ];
+}
+
+function normalizarTipoAccion(?string $tipo): string
+{
+    $tipo = strtolower(trim((string) $tipo));
+    return $tipo === 'llamar' ? 'llamar' : 'contactar';
+}
+
+function etiquetaTipoAccion(?string $tipo): string
+{
+    $tipos = tiposAccionContacto();
+    $key = normalizarTipoAccion($tipo);
+    return $tipos[$key] ?? 'Hablar';
+}
+
+/** Añade tipo_accion a contactos si aún no existe. */
+function asegurarColumnaTipoAccion(mysqli $conn): void
+{
+    static $hecho = false;
+    if ($hecho) {
+        return;
+    }
+    $hecho = true;
+    try {
+        $res = $conn->query("SHOW COLUMNS FROM contactos LIKE 'tipo_accion'");
+        if ($res && $res->num_rows === 0) {
+            $conn->query("ALTER TABLE contactos ADD COLUMN tipo_accion VARCHAR(20) NOT NULL DEFAULT 'contactar' AFTER origen");
+        }
+    } catch (Throwable $e) {
+        // Sin permiso ALTER: hay que ejecutar el SQL a mano
+    }
+}
+
 /** Guarda mensaje en tabla contactos (contacto.php / propiedad.php) */
 function guardarContacto(mysqli $conn, array $data): bool
 {
+    asegurarColumnaTipoAccion($conn);
+    $propiedadId = $data['propiedad_id'] ?? null;
+    $tipoAccion = normalizarTipoAccion($data['tipo_accion'] ?? 'contactar');
+
     try {
-        $propiedadId = $data['propiedad_id'] ?? null;
         $stmt = $conn->prepare(
-            'INSERT INTO contactos (propiedad_id, nombre, email, telefono, interes, mensaje, origen)
-             VALUES (?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO contactos (propiedad_id, nombre, email, telefono, interes, mensaje, origen, tipo_accion)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
         );
         $stmt->bind_param(
-            'issssss',
+            'isssssss',
             $propiedadId,
             $data['nombre'],
             $data['email'],
             $data['telefono'],
             $data['interes'],
             $data['mensaje'],
-            $data['origen']
+            $data['origen'],
+            $tipoAccion
         );
         $ok = $stmt->execute();
         $stmt->close();
         return $ok;
     } catch (Throwable $e) {
-        return false;
+        try {
+            $stmt = $conn->prepare(
+                'INSERT INTO contactos (propiedad_id, nombre, email, telefono, interes, mensaje, origen)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)'
+            );
+            $stmt->bind_param(
+                'issssss',
+                $propiedadId,
+                $data['nombre'],
+                $data['email'],
+                $data['telefono'],
+                $data['interes'],
+                $data['mensaje'],
+                $data['origen']
+            );
+            $ok = $stmt->execute();
+            $stmt->close();
+            return $ok;
+        } catch (Throwable $e2) {
+            return false;
+        }
     }
 }
 

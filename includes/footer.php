@@ -40,6 +40,7 @@
 
     <?php require __DIR__ . '/contact-modal.php'; ?>
     <?php require __DIR__ . '/login-modal.php'; ?>
+    <?php require __DIR__ . '/ficha-contact-modal.php'; ?>
 
     <script src="<?= ASSETS ?>/js/main.js" defer></script>
     <?php if (!empty($GLOBALS['propiedad_galeria'])): ?>

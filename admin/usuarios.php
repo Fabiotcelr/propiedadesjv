@@ -50,6 +50,7 @@ require __DIR__ . '/includes/layout-header.php';
                 <tr>
                     <th>Nombre</th>
                     <th>Email</th>
+                    <th>Teléfono</th>
                     <th>Rol</th>
                     <th>Panel</th>
                     <th>Fecha registro</th>
@@ -58,12 +59,13 @@ require __DIR__ . '/includes/layout-header.php';
             </thead>
             <tbody>
                 <?php if (empty($usuarios)): ?>
-                    <tr><td colspan="6" style="text-align:center;color:var(--muted)">No hay usuarios.</td></tr>
+                    <tr><td colspan="7" style="text-align:center;color:var(--muted)">No hay usuarios.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($usuarios as $u):
                     $esYo = (int) $u['id'] === $usuarioActualId;
-                    $rol = (string) ($u['rol'] ?? 'agente');
+                    $rol = (string) ($u['rol'] ?? 'usuario');
                     $panel = (int) ($u['acceso_panel'] ?? 0) === 1;
+                    $rolLabel = $rol === 'admin' ? 'Admin' : ($rol === 'agente' ? 'Agente' : 'Usuario');
                 ?>
                     <tr>
                         <td>
@@ -71,9 +73,10 @@ require __DIR__ . '/includes/layout-header.php';
                             <?php if ($esYo): ?><span class="status status--on" style="margin-left:0.35rem">Tú</span><?php endif; ?>
                         </td>
                         <td><?= e($u['email']) ?></td>
+                        <td><?= e($u['telefono'] ?? '') !== '' ? e((string) $u['telefono']) : '—' ?></td>
                         <td>
-                            <span class="status <?= $rol === 'admin' ? 'status--on' : 'status--new' ?>">
-                                <?= $rol === 'admin' ? 'Admin' : 'Agente' ?>
+                            <span class="status <?= $rol === 'admin' ? 'status--on' : ($rol === 'usuario' ? 'status--read' : 'status--new') ?>">
+                                <?= e($rolLabel) ?>
                             </span>
                         </td>
                         <td>

@@ -154,6 +154,119 @@
         }
     }
 
+    /* Modal ficha: Llamar / Hablar */
+    var fichaModal = document.getElementById('modal-ficha-contacto');
+    if (fichaModal) {
+        var fichaForm = document.getElementById('form-ficha-contacto');
+        var fichaTipo = document.getElementById('ficha-tipo-accion');
+        var fichaTitle = document.getElementById('modal-ficha-title');
+        var fichaHint = document.getElementById('modal-ficha-hint');
+        var fichaMsg = document.getElementById('ficha-contacto-msg');
+        var fichaSubmit = document.getElementById('ficha-submit');
+        var fichaHints = {
+            llamar: 'Deja tus datos y te llamamos sobre esta propiedad.',
+            contactar: 'Deja tus datos y te contactamos por esta propiedad.'
+        };
+
+        function setFichaTipo(tipo) {
+            tipo = tipo === 'llamar' ? 'llamar' : 'contactar';
+            if (fichaTipo) fichaTipo.value = tipo;
+            if (fichaTitle) fichaTitle.textContent = tipo === 'llamar' ? 'Llamar' : 'Hablar';
+            if (fichaHint) fichaHint.textContent = fichaHints[tipo];
+            fichaModal.querySelectorAll('[data-ficha-tipo]').forEach(function (chip) {
+                chip.classList.toggle('is-active', chip.getAttribute('data-ficha-tipo') === tipo);
+            });
+        }
+
+        function openFichaModal(tipo) {
+            if (fichaForm) fichaForm.reset();
+            if (fichaMsg) {
+                fichaMsg.hidden = true;
+                fichaMsg.className = 'modal-contact__msg';
+            }
+            fichaForm.querySelectorAll('input:not([type=hidden])').forEach(function (el) {
+                el.disabled = false;
+            });
+            if (fichaSubmit) {
+                fichaSubmit.disabled = false;
+                fichaSubmit.textContent = 'Enviar';
+            }
+            setFichaTipo(tipo);
+            fichaModal.hidden = false;
+            fichaModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            var first = document.getElementById('ficha-nombre');
+            if (first) setTimeout(function () { first.focus(); }, 80);
+        }
+
+        function closeFichaModal() {
+            fichaModal.hidden = true;
+            fichaModal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('[data-open-ficha-contacto]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                openFichaModal(btn.getAttribute('data-open-ficha-contacto'));
+            });
+        });
+
+        fichaModal.querySelectorAll('[data-ficha-tipo]').forEach(function (chip) {
+            chip.addEventListener('click', function () {
+                setFichaTipo(chip.getAttribute('data-ficha-tipo'));
+            });
+        });
+
+        fichaModal.querySelectorAll('[data-close-ficha]').forEach(function (el) {
+            el.addEventListener('click', closeFichaModal);
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !fichaModal.hidden) {
+                closeFichaModal();
+            }
+        });
+
+        if (fichaForm) {
+            fichaForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                if (!fichaForm.checkValidity()) {
+                    fichaForm.reportValidity();
+                    return;
+                }
+                if (fichaSubmit) fichaSubmit.disabled = true;
+                fetch('api/contacto-ficha.php', { method: 'POST', body: new FormData(fichaForm) })
+                    .then(function (r) { return r.json(); })
+                    .then(function (data) {
+                        if (fichaMsg) {
+                            fichaMsg.hidden = false;
+                            fichaMsg.textContent = data.mensaje || data.error || 'Error';
+                            fichaMsg.className = 'modal-contact__msg ' + (data.ok ? 'is-ok' : 'is-err');
+                        }
+                        if (data.ok) {
+                            fichaForm.querySelectorAll('input:not([type=hidden])').forEach(function (el) {
+                                el.disabled = true;
+                            });
+                            if (fichaSubmit) fichaSubmit.textContent = 'Enviado';
+                            if (data.tipo_accion === 'llamar' && data.tel) {
+                                window.location.href = 'tel:' + data.tel;
+                            }
+                        } else if (fichaSubmit) {
+                            fichaSubmit.disabled = false;
+                        }
+                    })
+                    .catch(function () {
+                        if (fichaMsg) {
+                            fichaMsg.hidden = false;
+                            fichaMsg.textContent = 'Error de conexión. Intenta de nuevo.';
+                            fichaMsg.className = 'modal-contact__msg is-err';
+                        }
+                        if (fichaSubmit) fichaSubmit.disabled = false;
+                    });
+            });
+        }
+    }
+
     /* Modal login */
     var loginModal = document.getElementById('modal-login');
     if (loginModal) {
@@ -193,6 +306,11 @@
                 closeLoginModal();
             }
         });
+
+        var params = new URLSearchParams(window.location.search);
+        if (loginModal.getAttribute('data-open-on-load') === '1' || params.get('login') === '1' || params.get('expired') === '1') {
+            openLoginModal();
+        }
     }
 
     /* Carrusel horizontal (destacadas) */

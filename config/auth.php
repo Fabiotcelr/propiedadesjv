@@ -10,9 +10,15 @@ declare(strict_types=1);
  */
 function autenticar_usuario(mysqli $conn, string $email, string $password): ?array
 {
+    asegurarColumnaTelefonoUsuarios($conn);
     $stmt = $conn->prepare(
-        'SELECT id, nombre, email, password, rol, acceso_panel FROM usuarios WHERE email = ? LIMIT 1'
+        'SELECT id, nombre, email, telefono, password, rol, acceso_panel FROM usuarios WHERE email = ? LIMIT 1'
     );
+    if ($stmt === false) {
+        $stmt = $conn->prepare(
+            'SELECT id, nombre, email, password, rol, acceso_panel FROM usuarios WHERE email = ? LIMIT 1'
+        );
+    }
 
     if ($stmt === false) {
         throw new RuntimeException($conn->error);
@@ -45,13 +51,62 @@ function autenticar_usuario(mysqli $conn, string $email, string $password): ?arr
 /** ¿Puede iniciar sesión en /admin? */
 function usuarioPuedeAccederPanel(array $user): bool
 {
-    $rol = (string) ($user['rol'] ?? 'agente');
+    $rol = (string) ($user['rol'] ?? 'usuario');
 
     if ($rol === 'admin') {
         return true;
     }
 
+    if ($rol === 'usuario') {
+        return false;
+    }
+
     return $rol === 'agente' && (int) ($user['acceso_panel'] ?? 0) === 1;
+}
+
+/** Permite el valor `usuario` en la columna rol. */
+function asegurarRolUsuarioColumna(mysqli $conn): void
+{
+    static $hecho = false;
+    if ($hecho) {
+        return;
+    }
+    $hecho = true;
+    try {
+        $res = $conn->query("SHOW COLUMNS FROM usuarios LIKE 'rol'");
+        $col = $res ? $res->fetch_assoc() : null;
+        if (!$col) {
+            return;
+        }
+        $type = strtolower((string) ($col['Type'] ?? ''));
+        if (str_contains($type, 'enum') && !str_contains($type, "'usuario'")) {
+            $conn->query("ALTER TABLE usuarios MODIFY rol VARCHAR(20) NOT NULL DEFAULT 'usuario'");
+        }
+    } catch (Throwable $e) {
+    }
+}
+
+function asegurarColumnaTelefonoUsuarios(mysqli $conn): void
+{
+    static $hecho = false;
+    if ($hecho) {
+        return;
+    }
+    $hecho = true;
+    try {
+        $res = $conn->query("SHOW COLUMNS FROM usuarios LIKE 'telefono'");
+        if ($res && $res->num_rows === 0) {
+            $conn->query("ALTER TABLE usuarios ADD COLUMN telefono VARCHAR(30) NULL AFTER email");
+        }
+    } catch (Throwable $e) {
+    }
+}
+
+function normalizarTelefonoUsuario(string $telefono): string
+{
+    $limpio = preg_replace('/[^\d+]/', '', trim($telefono));
+
+    return is_string($limpio) ? $limpio : '';
 }
 
 function usuarioEmailExiste(mysqli $conn, string $email): bool
@@ -69,20 +124,25 @@ function usuarioEmailExiste(mysqli $conn, string $email): bool
 }
 
 /**
- * Registro público: siempre rol agente, sin acceso al panel.
+ * Registro público: siempre rol usuario, sin acceso al panel.
  *
- * @return array{ok:bool,error?:string}
+ * @return array{ok:bool,id?:int,error?:string}
  */
-function registrarUsuarioPublico(mysqli $conn, string $nombre, string $email, string $password): array
+function registrarUsuarioPublico(mysqli $conn, string $nombre, string $email, string $password, string $telefono = ''): array
 {
     $nombre = trim($nombre);
     $email = trim($email);
+    $telefono = normalizarTelefonoUsuario($telefono);
 
     if ($nombre === '' || strlen($nombre) < 2) {
-        return ['ok' => false, 'error' => 'Indica tu nombre completo.'];
+        return ['ok' => false, 'error' => 'Indica tu nombre o nombre y apellido.'];
     }
     if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         return ['ok' => false, 'error' => 'Indica un correo válido.'];
+    }
+    $digitos = preg_replace('/\D/', '', $telefono) ?? '';
+    if ($telefono === '' || strlen($digitos) < 7) {
+        return ['ok' => false, 'error' => 'Indica un número telefónico válido.'];
     }
     if (strlen($password) < 8) {
         return ['ok' => false, 'error' => 'La contraseña debe tener al menos 8 caracteres.'];
@@ -91,21 +151,28 @@ function registrarUsuarioPublico(mysqli $conn, string $nombre, string $email, st
         return ['ok' => false, 'error' => 'Ese correo ya está registrado.'];
     }
 
+    asegurarRolUsuarioColumna($conn);
+    asegurarColumnaTelefonoUsuarios($conn);
     $hash = password_hash($password, PASSWORD_DEFAULT);
 
     try {
         $stmt = $conn->prepare(
-            'INSERT INTO usuarios (nombre, email, rol, acceso_panel, password) VALUES (?, ?, ?, 0, ?)'
+            'INSERT INTO usuarios (nombre, email, telefono, rol, acceso_panel, password) VALUES (?, ?, ?, ?, 0, ?)'
         );
         if ($stmt === false) {
             return ['ok' => false, 'error' => 'No se pudo registrar. ¿Ejecutaste las migraciones SQL?'];
         }
-        $rol = 'agente';
-        $stmt->bind_param('ssss', $nombre, $email, $rol, $hash);
+        $rol = 'usuario';
+        $stmt->bind_param('sssss', $nombre, $email, $telefono, $rol, $hash);
         $ok = $stmt->execute();
+        $id = (int) $conn->insert_id;
         $stmt->close();
 
-        return $ok ? ['ok' => true] : ['ok' => false, 'error' => 'No se pudo completar el registro.'];
+        if ($ok && $id > 0) {
+            return ['ok' => true, 'id' => $id, 'telefono' => $telefono];
+        }
+
+        return ['ok' => false, 'error' => 'No se pudo completar el registro.'];
     } catch (Throwable $e) {
         return ['ok' => false, 'error' => 'Error al registrar. Verifica la tabla usuarios.'];
     }

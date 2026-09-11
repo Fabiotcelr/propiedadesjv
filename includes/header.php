@@ -6,6 +6,7 @@
  */
 require_once __DIR__ . '/web-session.php';
 sesionWebIniciar();
+sesionWebVigilar();
 
 $pageTitle = $pageTitle ?? SITE_NAME;
 $pageDescription = $pageDescription ?? 'Inmobiliaria independiente en Medellín. Compra, venta y arriendo con asesoría personalizada.';
@@ -45,6 +46,8 @@ $loginHref = 'login.php?next=' . $loginNext;
                 <?php if ($usuarioWeb): ?>
                     <?php if (usuarioWebPuedePanel()): ?>
                         <a href="admin/dashboard.php">Panel</a>
+                    <?php else: ?>
+                        <a href="cuenta.php" class="<?= $navActive === 'cuenta' ? 'is-active' : '' ?>">Mi cuenta</a>
                     <?php endif; ?>
                     <a href="logout.php?next=<?= $loginNext ?>">Salir</a>
                 <?php endif; ?>
@@ -57,9 +60,9 @@ $loginHref = 'login.php?next=' . $loginNext;
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z"/></svg>
                         </a>
                     <?php else: ?>
-                        <span class="header-login-btn" aria-label="Sesión iniciada" title="<?= e($usuarioWeb['nombre']) ?>">
+                        <a href="cuenta.php" class="header-login-btn" aria-label="Mi cuenta" title="Mi cuenta">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z"/></svg>
-                        </span>
+                        </a>
                     <?php endif; ?>
                     <a href="logout.php?next=<?= $loginNext ?>" class="btn btn--outline header-login header-login--text">Salir</a>
                 <?php else: ?>

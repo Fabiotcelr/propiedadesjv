@@ -21,19 +21,12 @@ if (!$p) {
     http_response_code(404);
     $pageTitle = 'Propiedad no encontrada';
     $navActive = 'propiedades';
+    $bodyClass = 'page-inner page-no-hero';
     require __DIR__ . '/includes/header.php';
-    renderPageHero(
-        'Propiedad no encontrada',
-        'El inmueble que buscas no existe o ya no está disponible.',
-        'Catálogo',
-        [
-            ['label' => 'Inicio', 'href' => 'index.php'],
-            ['label' => 'Propiedades', 'href' => 'propiedades.php'],
-            ['label' => 'No encontrada'],
-        ]
-    );
     echo '<section class="section"><div class="container empty-state">';
-    echo '<p style="margin-top:0"><a href="propiedades.php" class="btn btn--gold">Ver catálogo</a></p>';
+    echo '<h1 class="section-title">Propiedad no encontrada</h1>';
+    echo '<p>El inmueble que buscas no existe o ya no está disponible.</p>';
+    echo '<p style="margin-top:1rem"><a href="propiedades.php" class="btn btn--gold">Ver catálogo</a></p>';
     echo '</div></section>';
     require __DIR__ . '/includes/footer.php';
     exit;
@@ -41,6 +34,7 @@ if (!$p) {
 
 $pageTitle = $p['titulo'];
 $navActive = 'propiedades';
+$bodyClass = 'page-inner page-no-hero page-propiedad';
 $pageDescription = substr(strip_tags($p['descripcion'] ?? ''), 0, 160);
 
 $galeriaFotos = [];
@@ -78,11 +72,13 @@ $formError = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contacto_propiedad'])) {
     $nombre = trim($_POST['nombre'] ?? '');
     $email = trim($_POST['email'] ?? '');
-    $telefono = trim($_POST['telefono'] ?? '');
+    $telefono = telefonoCompletoDesdePost();
     $mensaje = trim($_POST['mensaje'] ?? '');
 
     if ($nombre === '' || $email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $formError = 'Completa nombre y un email válido.';
+        $formError = 'Completa nombre y un correo válido.';
+    } elseif (!telefonoPostEsValido()) {
+        $formError = 'Indica tu teléfono y el código de área.';
     } else {
         $formEnviado = guardarContacto($conn, [
             'propiedad_id' => $id,
@@ -92,6 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contacto_propiedad'])
             'interes' => null,
             'mensaje' => $mensaje !== '' ? $mensaje : 'Consulta sobre: ' . $p['titulo'],
             'origen' => 'propiedad',
+            'tipo_accion' => 'contactar',
         ]);
         if (!$formEnviado) {
             $formError = 'No se pudo enviar. Usa el botón de WhatsApp.';
@@ -100,19 +97,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contacto_propiedad'])
 }
 
 require __DIR__ . '/includes/header.php';
-
-$heroSubtitulo = etiquetaOperacion($p['tipo']) . ' · ' . etiquetaCategoria($p['categoria']) . ' — ' . ubicacionPropiedad($p);
-renderPageHero(
-    $p['titulo'],
-    $heroSubtitulo,
-    !empty($p['codigo']) ? $p['codigo'] : 'Ficha de propiedad',
-    [
-        ['label' => 'Inicio', 'href' => 'index.php'],
-        ['label' => 'Propiedades', 'href' => 'propiedades.php'],
-        ['label' => tituloTarjetaPropiedad($p)],
-    ],
-    true
-);
 ?>
 
 <article class="property-detail section">
@@ -168,7 +152,19 @@ renderPageHero(
                     <span class="badge" style="position:static;background:var(--bg);color:var(--navy)"><?= e(etiquetaCategoria($p['categoria'])) ?></span>
                 </div>
                 <h1 class="section-title" style="font-size:clamp(1.75rem,4vw,2.5rem);margin-bottom:0.5rem"><?= e($p['titulo']) ?></h1>
-                <p class="property-card__loc" style="font-size:1rem;margin-bottom:1.5rem"><?= e(ubicacionPropiedad($p)) ?></p>
+                <p class="property-card__loc detail-ubicacion"><?= e(ubicacionPropiedad($p)) ?></p>
+                <div class="detail-inline-meta">
+                    <p class="detail-inline-meta__price"><?php renderPrecioDisplay($p); ?></p>
+                    <?php if (!empty($p['codigo'])): ?>
+                    <div class="codigo-badge-wrap">
+                        <button type="button" class="codigo-badge codigo-copy" data-copy="<?= e($p['codigo']) ?>" aria-label="Copiar código <?= e($p['codigo']) ?>">
+                            <span class="codigo-badge__code"><?= e($p['codigo']) ?></span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                        </button>
+                        <span class="codigo-badge__toast" hidden>¡Código copiado!</span>
+                    </div>
+                    <?php endif; ?>
+                </div>
 
                 <div class="detail-specs">
                     <?php if (areaTotalPropiedad($p) !== null): ?>
@@ -247,18 +243,16 @@ renderPageHero(
                     <form method="post" class="form-card" style="padding:0;border:none">
                         <input type="hidden" name="contacto_propiedad" value="1">
                         <input type="hidden" name="propiedad_id" value="<?= (int) $p['id'] ?>">
+                        <input type="hidden" name="tipo_accion" value="contactar">
                         <div class="form-field">
-                            <label for="nombre">Nombre</label>
-                            <input type="text" name="nombre" id="nombre" required value="<?= e($_POST['nombre'] ?? '') ?>">
+                            <label for="nombre">Nombre o nombre y apellido</label>
+                            <input type="text" name="nombre" id="nombre" required autocomplete="name" value="<?= e($_POST['nombre'] ?? '') ?>">
                         </div>
                         <div class="form-field">
-                            <label for="email">Email</label>
-                            <input type="email" name="email" id="email" required value="<?= e($_POST['email'] ?? '') ?>">
+                            <label for="email">Correo electrónico</label>
+                            <input type="email" name="email" id="email" required autocomplete="email" value="<?= e($_POST['email'] ?? '') ?>">
                         </div>
-                        <div class="form-field">
-                            <label for="telefono">Teléfono</label>
-                            <input type="tel" name="telefono" id="telefono" value="<?= e($_POST['telefono'] ?? '') ?>">
-                        </div>
+                        <?php renderCampoTelefono('telefono', 'Teléfono *'); ?>
                         <div class="form-field">
                             <label for="mensaje">Mensaje</label>
                             <textarea name="mensaje" id="mensaje" placeholder="Me interesa esta propiedad…"><?= e($_POST['mensaje'] ?? '') ?></textarea>
@@ -298,4 +292,18 @@ renderPageHero(
     </div>
 </article>
 
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<div class="ficha-float" aria-label="Contactar por esta propiedad">
+    <button type="button" class="ficha-float__btn" data-open-ficha-contacto="contactar" aria-label="Llamar o hablar por esta propiedad">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/></svg>
+        <span>Contactar</span>
+    </button>
+</div>
+
+<?php
+$GLOBALS['ficha_contacto'] = [
+    'id' => (int) $p['id'],
+    'titulo' => $p['titulo'],
+    'tel' => sitePhoneRaw(),
+];
+require __DIR__ . '/includes/footer.php';
+?>

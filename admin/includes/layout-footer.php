@@ -2,6 +2,9 @@
     </div>
     <script src="../assets/js/admin.js" defer></script>
     <script src="../assets/js/admin-table-filters.js" defer></script>
+    <?php if (!empty($GLOBALS['admin_leads'])): ?>
+    <script src="../assets/js/admin-leads.js" defer></script>
+    <?php endif; ?>
     <?php if (!empty($GLOBALS['admin_form_propiedad'])): ?>
     <script src="../assets/js/admin-propiedad-validacion.js" defer></script>
     <script src="../assets/js/admin-codigo-copy.js" defer></script>

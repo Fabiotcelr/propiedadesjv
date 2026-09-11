@@ -203,6 +203,9 @@ function adminListarPropiedades(mysqli $conn): array
 
 function adminListarContactos(mysqli $conn): array
 {
+    if (function_exists('asegurarColumnaTipoAccion')) {
+        asegurarColumnaTipoAccion($conn);
+    }
     $sql = 'SELECT c.*, p.titulo AS propiedad_titulo
             FROM contactos c
             LEFT JOIN propiedades p ON p.id = c.propiedad_id
@@ -915,7 +918,10 @@ function adminGuardarContacto(mysqli $conn, array $data): bool
 
 function adminListarUsuarios(mysqli $conn): array
 {
-    $sql = 'SELECT id, nombre, email, rol, acceso_panel, created_at FROM usuarios ORDER BY created_at DESC';
+    if (function_exists('asegurarColumnaTelefonoUsuarios')) {
+        asegurarColumnaTelefonoUsuarios($conn);
+    }
+    $sql = 'SELECT id, nombre, email, telefono, rol, acceso_panel, created_at FROM usuarios ORDER BY created_at DESC';
     $res = $conn->query($sql);
     if (!$res) {
         return [];

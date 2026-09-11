@@ -23,12 +23,7 @@
             <div class="modal-field">
                 <label for="modal-telefono">Número de celular <span class="req">*</span></label>
                 <div class="modal-phone">
-                    <select id="modal-codigo" name="codigo_pais" aria-label="Código país">
-                        <option value="+57" selected>(+57) Colombia</option>
-                        <option value="+1">(+1) EE.UU.</option>
-                        <option value="+52">(+52) México</option>
-                        <option value="+34">(+34) España</option>
-                    </select>
+                    <?php renderSelectCodigoPais('modal-codigo'); ?>
                     <input type="tel" id="modal-telefono" name="telefono" required placeholder="Ej: 3002548524" autocomplete="tel">
                 </div>
             </div>

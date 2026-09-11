@@ -31,13 +31,13 @@ $contactoError = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['home_contacto'])) {
     $nombre = trim((string) ($_POST['nombre'] ?? ''));
     $email = trim((string) ($_POST['email'] ?? ''));
-    $telefono = trim((string) ($_POST['telefono'] ?? ''));
+    $telefono = telefonoCompletoDesdePost();
     $mensaje = trim((string) ($_POST['mensaje'] ?? ''));
 
     if ($nombre === '') {
         $contactoError = 'Indica tu nombre para agendar la cita.';
-    } elseif ($telefono === '' && ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL))) {
-        $contactoError = 'Deja un teléfono o un correo válido.';
+    } elseif (!telefonoPostEsValido()) {
+        $contactoError = 'Indica tu teléfono y el código de área.';
     } elseif ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $contactoError = 'Revisa el correo electrónico.';
     } else {
@@ -52,6 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['home_contacto'])) {
             'interes' => 'cita',
             'mensaje' => $mensaje,
             'origen' => 'inicio',
+            'tipo_accion' => 'contactar',
         ]);
         if ($ok) {
             header('Location: index.php?contacto=ok#contacto');
@@ -283,15 +284,10 @@ $valuesWhite = $hayArriendo ? ($destacadas === []) : ($destacadas !== []);
                             <label for="home-nombre">Nombre *</label>
                             <input type="text" id="home-nombre" name="nombre" required autocomplete="name" value="<?= e($_POST['nombre'] ?? '') ?>">
                         </div>
-                        <div class="home-contact-form__row">
-                            <div class="form-field">
-                                <label for="home-telefono">Teléfono</label>
-                                <input type="tel" id="home-telefono" name="telefono" autocomplete="tel" inputmode="tel" value="<?= e($_POST['telefono'] ?? '') ?>">
-                            </div>
-                            <div class="form-field">
-                                <label for="home-email">Email</label>
-                                <input type="email" id="home-email" name="email" autocomplete="email" value="<?= e($_POST['email'] ?? '') ?>">
-                            </div>
+                        <?php renderCampoTelefono('home-telefono', 'Teléfono *'); ?>
+                        <div class="form-field">
+                            <label for="home-email">Email</label>
+                            <input type="email" id="home-email" name="email" autocomplete="email" value="<?= e($_POST['email'] ?? '') ?>">
                         </div>
                         <div class="form-field">
                             <label for="home-mensaje">¿Qué buscas?</label>

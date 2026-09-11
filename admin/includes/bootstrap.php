@@ -93,7 +93,7 @@ function adminRequireAuth(): void
     }
     if ((time() - $ultima) > ADMIN_SESSION_TIMEOUT) {
         adminCerrarSesion();
-        header('Location: login.php?expired=1');
+        header('Location: ../index.php?login=1&expired=1');
         exit;
     }
 

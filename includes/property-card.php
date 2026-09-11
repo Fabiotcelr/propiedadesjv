@@ -23,7 +23,15 @@ $cardDestacada = false;
         <?php endif; ?>
     </a>
     <div class="property-card__body">
-        <span class="property-card__cat mono-label"><?= e(etiquetaCategoriaPropiedad($p)) ?></span>
+        <div class="property-card__top">
+            <span class="property-card__cat mono-label"><?= e(etiquetaCategoriaPropiedad($p)) ?></span>
+            <?php if (!empty($p['codigo'])): ?>
+                <?php $GLOBALS['propiedad_codigo_copy'] = true; ?>
+                <button type="button" class="property-card__code codigo-copy" data-copy="<?= e($p['codigo']) ?>" title="Copiar código" aria-label="Copiar código <?= e($p['codigo']) ?>">
+                    <?= e($p['codigo']) ?>
+                </button>
+            <?php endif; ?>
+        </div>
         <h3 class="property-card__title">
             <a href="<?= e($detalleUrl) ?>" title="<?= e($tituloCompleto) ?>"><?= e($tituloCard) ?></a>
         </h3>

@@ -6,6 +6,7 @@ $pageTitle = 'Contactos';
 $navActive = 'contactos';
 $mensaje = null;
 $error = null;
+$GLOBALS['admin_leads'] = true;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && adminVerifyCsrf()) {
     $id = (int) ($_POST['id'] ?? 0);
@@ -23,99 +24,136 @@ try {
     $error = 'Ejecuta database/tablas_adicionales.sql para crear la tabla contactos.';
 }
 
+$conteoTodos = count($contactos);
+$conteoLlamar = 0;
+$conteoHablar = 0;
+foreach ($contactos as $c) {
+    if (normalizarTipoAccion($c['tipo_accion'] ?? 'contactar') === 'llamar') {
+        $conteoLlamar++;
+    } else {
+        $conteoHablar++;
+    }
+}
+
 require __DIR__ . '/includes/layout-header.php';
 ?>
 
 <div class="admin-page-head">
     <div>
         <h1>Contactos</h1>
-        <p>Mensajes recibidos desde el sitio web</p>
+        <p>Mensajes del sitio, separados por Llamar y Hablar</p>
     </div>
 </div>
 
 <?php if ($mensaje): ?><div class="alert alert--ok"><?= e($mensaje) ?></div><?php endif; ?>
 <?php if ($error): ?><div class="alert alert--err"><?= e($error) ?></div><?php endif; ?>
 
-<div class="admin-card">
+<div class="crm-chips" data-crm-chips>
+    <button type="button" class="crm-chip is-active" data-tipo="">Todos <span><?= (int) $conteoTodos ?></span></button>
+    <button type="button" class="crm-chip crm-chip--llamar" data-tipo="llamar">Llamar <span><?= (int) $conteoLlamar ?></span></button>
+    <button type="button" class="crm-chip crm-chip--hablar" data-tipo="contactar">Hablar <span><?= (int) $conteoHablar ?></span></button>
+</div>
+
+<div class="admin-card admin-card--table">
     <?php if (empty($contactos) && !$error): ?>
         <p style="color:var(--muted);text-align:center;padding:2rem">No hay mensajes aún.</p>
     <?php else: ?>
         <div class="admin-table-wrap">
-            <table class="admin-table admin-table--filterable admin-table--grouped">
+            <table class="admin-table admin-table--filterable admin-table--leads" id="tabla-contactos">
                 <thead>
                     <tr>
-                        <th data-filter="date">Fecha</th>
-                        <th data-filter-placeholder="Nombre…">Nombre</th>
-                        <th data-filter-placeholder="Email o tel…">Email / Tel</th>
-                        <th data-filter="select-dynamic">Origen</th>
-                        <th data-filter="select-dynamic">Estado</th>
-                        <th data-filter="none">Acción</th>
+                        <th data-filter-placeholder="Nombre o tel…">Contacto</th>
+                        <th data-filter="select-dynamic">Alerta</th>
+                        <th class="hide-mobile" data-filter="date">Fecha</th>
+                        <th class="hide-mobile" data-filter="select-dynamic">Origen</th>
+                        <th class="hide-mobile" data-filter="select-dynamic">Estado</th>
+                        <th data-filter="none" class="col-menu"></th>
                     </tr>
                 </thead>
+                <tbody>
                 <?php foreach ($contactos as $c):
                     $leido = (int) ($c['leido'] ?? 0) === 1;
-                    $grupo = 'contacto-' . (int) $c['id'];
-                    $entryClass = $leido ? 'contact-entry--read' : 'contact-entry--new';
+                    $tipoAccion = normalizarTipoAccion($c['tipo_accion'] ?? 'contactar');
+                    $tipoLabel = etiquetaTipoAccion($tipoAccion);
+                    $tipoClass = $tipoAccion === 'llamar' ? 'status--call' : 'status--talk';
+                    $origen = $c['origen'] === 'propiedad' ? 'Ficha propiedad' : 'Contacto';
+                    if (!empty($c['propiedad_titulo'])) {
+                        $origen .= ' · ' . $c['propiedad_titulo'];
+                    }
+                    $fechaTxt = date('d/m/Y H:i', strtotime($c['created_at']));
                 ?>
-                    <tbody class="contact-entry <?= $entryClass ?>" data-filter-group="<?= e($grupo) ?>">
-                        <tr class="admin-table__row--data" data-filter-group="<?= e($grupo) ?>">
-                            <td class="mono" style="font-size:0.8rem" data-filter-value="<?= e(date('Y-m-d', strtotime($c['created_at']))) ?>">
-                                <?= e(date('d/m/Y H:i', strtotime($c['created_at']))) ?>
-                            </td>
-                            <td>
-                                <strong><?= e($c['nombre']) ?></strong>
-                                <?php if (!empty($c['interes'])): ?>
-                                    <br><small style="color:var(--muted)"><?= e(ucfirst($c['interes'])) ?></small>
-                                <?php endif; ?>
-                            </td>
-                            <td>
-                                <a href="mailto:<?= e($c['email']) ?>"><?= e($c['email']) ?></a>
-                                <?php if (!empty($c['telefono'])): ?>
-                                    <br><small><?= e($c['telefono']) ?></small>
-                                <?php endif; ?>
-                            </td>
-                            <td data-filter-value="<?= e($c['origen'] === 'propiedad' ? 'Ficha propiedad' : 'Contacto') ?>">
-                                <?= e($c['origen'] === 'propiedad' ? 'Ficha propiedad' : 'Contacto') ?>
-                                <?php if (!empty($c['propiedad_titulo'])): ?>
-                                    <br><small><a href="editar-propiedad.php?id=<?= (int) $c['propiedad_id'] ?>"><?= e($c['propiedad_titulo']) ?></a></small>
-                                <?php endif; ?>
-                            </td>
-                            <td>
-                                <span class="status <?= $leido ? 'status--read' : 'status--new' ?>">
-                                    <?= $leido ? 'Leído' : 'Nuevo' ?>
-                                </span>
-                            </td>
-                            <td>
-                                <?php if (!$leido): ?>
-                                    <form method="post" style="display:inline">
-                                        <input type="hidden" name="csrf" value="<?= e(adminCsrfToken()) ?>">
-                                        <input type="hidden" name="id" value="<?= (int) $c['id'] ?>">
-                                        <button type="submit" class="btn btn--gold btn--sm">Marcar leído</button>
-                                    </form>
-                                <?php else: ?>
-                                    —
-                                <?php endif; ?>
-                            </td>
-                        </tr>
-                        <tr class="admin-table__row--detail" data-filter-group="<?= e($grupo) ?>">
-                            <td colspan="6">
-                                <div class="contact-msg">
-                                    <div class="contact-msg__head">
-                                        <span class="contact-msg__icon" aria-hidden="true">
-                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.184-4.183a1.14 1.14 0 01.778-.332 48.294 48.294 0 005.83-.498c1.585-.233 2.708-1.626 2.708-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/></svg>
-                                        </span>
-                                        <span class="contact-msg__label">Mensaje de <strong><?= e($c['nombre']) ?></strong></span>
-                                        <span class="contact-msg__meta"><?= e(date('d/m/Y H:i', strtotime($c['created_at']))) ?></span>
-                                    </div>
-                                    <p class="contact-msg__body"><?= e($c['mensaje']) ?></p>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
+                    <tr class="<?= $leido ? 'is-read' : 'is-new' ?>" data-tipo-accion="<?= e($tipoAccion) ?>">
+                        <td data-filter-value="<?= e($c['nombre'] . ' ' . ($c['telefono'] ?? '')) ?>">
+                            <strong><?= e($c['nombre']) ?></strong>
+                            <?php if (!empty($c['telefono'])): ?>
+                                <small><?= e($c['telefono']) ?></small>
+                            <?php endif; ?>
+                        </td>
+                        <td data-filter-value="<?= e($tipoLabel) ?>">
+                            <span class="status <?= $tipoClass ?>"><?= e($tipoLabel) ?></span>
+                        </td>
+                        <td class="hide-mobile mono" data-filter-value="<?= e(date('Y-m-d', strtotime($c['created_at']))) ?>">
+                            <?= e($fechaTxt) ?>
+                        </td>
+                        <td class="hide-mobile" data-filter-value="<?= e($c['origen'] === 'propiedad' ? 'Ficha propiedad' : 'Contacto') ?>">
+                            <?= e($c['origen'] === 'propiedad' ? 'Ficha propiedad' : 'Contacto') ?>
+                        </td>
+                        <td class="hide-mobile">
+                            <span class="status <?= $leido ? 'status--read' : 'status--new' ?>">
+                                <?= $leido ? 'Leído' : 'Nuevo' ?>
+                            </span>
+                        </td>
+                        <td class="col-menu">
+                            <button
+                                type="button"
+                                class="lead-more"
+                                data-lead-open
+                                data-lead-id="<?= (int) $c['id'] ?>"
+                                data-lead-nombre="<?= e($c['nombre']) ?>"
+                                data-lead-tipo="<?= e($tipoLabel) ?>"
+                                data-lead-tipo-class="<?= e($tipoClass) ?>"
+                                data-lead-tel="<?= e($c['telefono'] ?? '') ?>"
+                                data-lead-email="<?= e($c['email'] ?? '') ?>"
+                                data-lead-fecha="<?= e($fechaTxt) ?>"
+                                data-lead-origen="<?= e($origen) ?>"
+                                data-lead-mensaje="<?= e($c['mensaje'] ?? '') ?>"
+                                data-lead-accion="<?= $tipoAccion === 'llamar' ? 'llamar' : 'whatsapp' ?>"
+                                data-lead-done="<?= $leido ? '1' : '0' ?>"
+                                data-lead-submit="Marcar leído"
+                                aria-label="Ver más de <?= e($c['nombre']) ?>"
+                            >
+                                <span></span><span></span><span></span>
+                            </button>
+                        </td>
+                    </tr>
                 <?php endforeach; ?>
+                </tbody>
             </table>
         </div>
     <?php endif; ?>
 </div>
+
+<?php
+$leadDrawerSubmit = 'Marcar leído';
+require __DIR__ . '/includes/lead-drawer.php';
+?>
+
+<script>
+(function () {
+    var chips = document.querySelector('[data-crm-chips]');
+    if (!chips) return;
+    chips.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-tipo]');
+        if (!btn) return;
+        chips.querySelectorAll('[data-tipo]').forEach(function (b) { b.classList.remove('is-active'); });
+        btn.classList.add('is-active');
+        var tipo = btn.getAttribute('data-tipo');
+        document.querySelectorAll('#tabla-contactos tbody tr[data-tipo-accion]').forEach(function (row) {
+            var match = tipo === '' || row.getAttribute('data-tipo-accion') === tipo;
+            row.hidden = !match;
+        });
+    });
+})();
+</script>
 
 <?php require __DIR__ . '/includes/layout-footer.php'; ?>

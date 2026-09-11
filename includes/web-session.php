@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+const WEB_SESSION_TIMEOUT = 1200; // 20 minutos
+
 function sesionWebIniciar(): void
 {
     if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -9,12 +11,38 @@ function sesionWebIniciar(): void
     }
 }
 
+/** Si la sesión web venció, cierra y vuelve al inicio con el popup de login. */
+function sesionWebVigilar(): void
+{
+    sesionWebIniciar();
+    if (empty($_SESSION['usuario']) && empty($_SESSION['admin'])) {
+        return;
+    }
+
+    $ultima = (int) ($_SESSION['usuario_last_activity'] ?? $_SESSION['admin_last_activity'] ?? 0);
+    if ($ultima === 0) {
+        $_SESSION['usuario_last_activity'] = time();
+        return;
+    }
+
+    if ((time() - $ultima) > WEB_SESSION_TIMEOUT) {
+        cerrarSesionWeb();
+        if (!headers_sent()) {
+            header('Location: index.php?login=1&expired=1');
+            exit;
+        }
+        return;
+    }
+
+    $_SESSION['usuario_last_activity'] = time();
+}
+
 function urlPaginaActual(): string
 {
     $script = basename((string) ($_SERVER['SCRIPT_NAME'] ?? 'index.php'));
     $qs = (string) ($_SERVER['QUERY_STRING'] ?? '');
 
-    if (in_array($script, ['login.php', 'registro.php', 'logout.php'], true)) {
+    if (in_array($script, ['login.php', 'registro.php', 'logout.php', 'cuenta.php'], true)) {
         return 'index.php';
     }
 
@@ -53,8 +81,11 @@ function iniciarSesionUsuario(array $user): void
     }
     $_SESSION['usuario'] = (int) $user['id'];
     $_SESSION['usuario_nombre'] = (string) $user['nombre'];
-    $_SESSION['usuario_rol'] = (string) ($user['rol'] ?? 'agente');
+    $_SESSION['usuario_email'] = (string) ($user['email'] ?? '');
+    $_SESSION['usuario_telefono'] = (string) ($user['telefono'] ?? '');
+    $_SESSION['usuario_rol'] = (string) ($user['rol'] ?? 'usuario');
     $_SESSION['usuario_panel'] = !empty($user['acceso_panel']) || (($user['rol'] ?? '') === 'admin') ? 1 : 0;
+    $_SESSION['usuario_last_activity'] = time();
 }
 
 function iniciarSesionPanel(array $user): void
@@ -72,7 +103,9 @@ function usuarioWebActual(): ?array
         return [
             'id' => (int) $_SESSION['usuario'],
             'nombre' => (string) ($_SESSION['usuario_nombre'] ?? ''),
-            'rol' => (string) ($_SESSION['usuario_rol'] ?? 'agente'),
+            'email' => (string) ($_SESSION['usuario_email'] ?? ''),
+            'telefono' => (string) ($_SESSION['usuario_telefono'] ?? ''),
+            'rol' => (string) ($_SESSION['usuario_rol'] ?? 'usuario'),
             'panel' => (int) ($_SESSION['usuario_panel'] ?? 0),
         ];
     }
@@ -94,6 +127,15 @@ function usuarioWebPuedePanel(): bool
     $u = usuarioWebActual();
 
     return $u !== null && (int) ($u['panel'] ?? 0) === 1;
+}
+
+function etiquetaRolPublico(?string $rol): string
+{
+    return match ((string) $rol) {
+        'admin' => 'Administrador',
+        'agente' => 'Agente',
+        default => 'Usuario',
+    };
 }
 
 function cerrarSesionWeb(): void
