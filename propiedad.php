@@ -151,7 +151,13 @@ renderPageHero(
                             </button>
                         </div>
                         <?php if ($galeriaTotal > 1): ?>
-                            <div class="prop-gallery__dots" id="prop-gallery-dots" aria-hidden="true"></div>
+                            <div class="prop-gallery__thumbs" id="prop-gallery-thumbs">
+                                <?php foreach ($galeriaFotos as $i => $src): ?>
+                                    <button type="button" class="prop-gallery__thumb<?= $i === 0 ? ' is-active' : '' ?>" data-index="<?= (int) $i ?>" aria-label="Ver foto <?= $i + 1 ?>">
+                                        <img src="<?= e($src) ?>" alt="" loading="lazy" draggable="false">
+                                    </button>
+                                <?php endforeach; ?>
+                            </div>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -162,12 +168,6 @@ renderPageHero(
                     <span class="badge" style="position:static;background:var(--bg);color:var(--navy)"><?= e(etiquetaCategoria($p['categoria'])) ?></span>
                 </div>
                 <h1 class="section-title" style="font-size:clamp(1.75rem,4vw,2.5rem);margin-bottom:0.5rem"><?= e($p['titulo']) ?></h1>
-                <?php if (!empty($p['codigo'])): ?>
-                <p class="property-ref">
-                    Ref:
-                    <button type="button" class="codigo-copy" data-copy="<?= e($p['codigo']) ?>" title="Clic para copiar"><?= e($p['codigo']) ?></button>
-                </p>
-                <?php endif; ?>
                 <p class="property-card__loc" style="font-size:1rem;margin-bottom:1.5rem"><?= e(ubicacionPropiedad($p)) ?></p>
 
                 <div class="detail-specs">
@@ -209,7 +209,7 @@ renderPageHero(
                     <?php endif; ?>
                 </div>
 
-                <h2 style="font-size:1.25rem;margin:2rem 0 1rem">Descripción</h2>
+                <h2 class="detail-desc-heading">Descripción</h2>
                 <?php
                 $GLOBALS['propiedad_desc_expand'] = true;
                 renderDescripcionPropiedad($p);
@@ -223,11 +223,20 @@ renderPageHero(
                 <div class="detail-sidebar__top">
                     <span class="mono-label"><?= e(etiquetaOperacion($p['tipo'])) ?> · <?= e(etiquetaCategoria($p['categoria'])) ?></span>
                     <p class="detail-sidebar__price"><?php renderPrecioDisplay($p); ?></p>
+                    <?php if (!empty($p['codigo'])): ?>
+                    <div class="codigo-badge-wrap">
+                        <button type="button" class="codigo-badge codigo-copy" data-copy="<?= e($p['codigo']) ?>" aria-label="Copiar código <?= e($p['codigo']) ?>">
+                            <span class="codigo-badge__code"><?= e($p['codigo']) ?></span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                        </button>
+                        <span class="codigo-badge__toast" hidden>¡Código copiado!</span>
+                    </div>
+                    <?php endif; ?>
                     <a href="<?= e($waUrl) ?>" class="btn btn--wa" target="_blank" rel="noopener">WhatsApp directo</a>
                 </div>
 
                 <div class="detail-sidebar__form">
-                <h3 style="font-size:1rem;margin-bottom:1rem">Solicitar información</h3>
+                <h3>Solicitar información</h3>
 
                 <?php if ($formEnviado): ?>
                     <div class="alert alert--success">Mensaje recibido. Te contactaremos pronto.</div>

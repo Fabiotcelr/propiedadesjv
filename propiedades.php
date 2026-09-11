@@ -8,6 +8,7 @@ require_once __DIR__ . '/data/colombia.php';
 
 $pageTitle = 'Propiedades';
 $navActive = 'propiedades';
+$bodyClass = 'page-inner page-no-hero';
 $pageDescription = 'Explora casas, apartamentos y locales en venta y arriendo. Filtros por ciudad, categoría y precio.';
 
 $f = parseFiltrosPropiedades();
@@ -28,18 +29,6 @@ try {
 }
 
 require __DIR__ . '/includes/header.php';
-?>
-
-<?php
-renderPageHero(
-    'Propiedades disponibles',
-    'Filtra por operación, categoría, ciudad y precio. Datos en tiempo real desde la base de datos.',
-    'Catálogo',
-    [
-        ['label' => 'Inicio', 'href' => 'index.php'],
-        ['label' => 'Propiedades'],
-    ]
-);
 ?>
 
 <section class="section">

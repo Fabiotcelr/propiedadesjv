@@ -154,6 +154,47 @@
         }
     }
 
+    /* Modal login */
+    var loginModal = document.getElementById('modal-login');
+    if (loginModal) {
+        function openLoginModal(e) {
+            if (e) {
+                e.preventDefault();
+            }
+            loginModal.hidden = false;
+            loginModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            var first = document.getElementById('login-modal-email');
+            if (first) {
+                first.focus();
+            }
+            if (siteNav && siteNav.classList.contains('is-open') && navToggle) {
+                siteNav.classList.remove('is-open');
+                navToggle.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        function closeLoginModal() {
+            loginModal.hidden = true;
+            loginModal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        document.querySelectorAll('[data-open-login]').forEach(function (el) {
+            el.addEventListener('click', openLoginModal);
+        });
+
+        loginModal.querySelectorAll('[data-close-login]').forEach(function (el) {
+            el.addEventListener('click', closeLoginModal);
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !loginModal.hidden) {
+                closeLoginModal();
+            }
+        });
+    }
+
     /* Carrusel horizontal (destacadas) */
     document.querySelectorAll('[data-carousel]').forEach(function (root) {
         var track = root.querySelector('[data-carousel-track]');

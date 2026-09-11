@@ -37,10 +37,6 @@ $loginHref = 'login.php?next=' . $loginNext;
                 <span class="logo__mark">JV</span>
                 <span class="logo__text">Inmobiliaria</span>
             </a>
-            <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">
-                <span></span><span></span><span></span>
-                <span class="sr-only">Menú</span>
-            </button>
             <nav class="site-nav" id="site-nav" aria-label="Principal">
                 <a href="propiedades.php" class="<?= $navActive === 'propiedades' ? 'is-active' : '' ?>">Propiedades</a>
                 <a href="servicios.php" class="<?= $navActive === 'servicios' ? 'is-active' : '' ?>">Servicios</a>
@@ -51,21 +47,31 @@ $loginHref = 'login.php?next=' . $loginNext;
                         <a href="admin/dashboard.php">Panel</a>
                     <?php endif; ?>
                     <a href="logout.php?next=<?= $loginNext ?>">Salir</a>
-                <?php else: ?>
-                    <a href="<?= e($loginHref) ?>" class="<?= $navActive === 'login' ? 'is-active' : '' ?>">Iniciar sesión</a>
                 <?php endif; ?>
                 <a href="contacto.php" class="btn btn--gold nav-cta-mobile">Contactar</a>
             </nav>
             <div class="header-actions">
                 <?php if ($usuarioWeb): ?>
                     <?php if (usuarioWebPuedePanel()): ?>
-                        <a href="admin/dashboard.php" class="btn btn--outline header-login">Panel</a>
+                        <a href="admin/dashboard.php" class="header-login-btn" aria-label="Ir al panel" title="Panel">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z"/></svg>
+                        </a>
+                    <?php else: ?>
+                        <span class="header-login-btn" aria-label="Sesión iniciada" title="<?= e($usuarioWeb['nombre']) ?>">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z"/></svg>
+                        </span>
                     <?php endif; ?>
-                    <a href="logout.php?next=<?= $loginNext ?>" class="btn btn--outline header-login">Salir</a>
+                    <a href="logout.php?next=<?= $loginNext ?>" class="btn btn--outline header-login header-login--text">Salir</a>
                 <?php else: ?>
-                    <a href="<?= e($loginHref) ?>" class="btn btn--outline header-login">Iniciar sesión</a>
+                    <a href="<?= e($loginHref) ?>" class="header-login-btn" data-open-login aria-label="Iniciar sesión" title="Iniciar sesión">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.5-1.632z"/></svg>
+                    </a>
                 <?php endif; ?>
                 <a href="contacto.php" class="btn btn--gold header-cta">Contactar</a>
+                <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">
+                    <span></span><span></span><span></span>
+                    <span class="sr-only">Menú</span>
+                </button>
             </div>
         </div>
     </header>

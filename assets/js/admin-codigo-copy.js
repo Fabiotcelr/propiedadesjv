@@ -12,13 +12,22 @@
             if (btn.dataset.copyLabel) {
                 btn.textContent = 'Copiado';
             }
+            var toast = btn.parentElement && btn.parentElement.querySelector('.codigo-badge__toast');
+            if (toast) {
+                toast.hidden = false;
+                toast.classList.add('is-visible');
+            }
             setTimeout(function () {
                 btn.classList.remove('codigo-copy--done');
                 btn.setAttribute('aria-label', prev);
                 if (btn.dataset.copyLabel) {
                     btn.textContent = btn.dataset.copyLabel;
                 }
-            }, 1600);
+                if (toast) {
+                    toast.hidden = true;
+                    toast.classList.remove('is-visible');
+                }
+            }, 1800);
         };
 
         if (navigator.clipboard && navigator.clipboard.writeText) {

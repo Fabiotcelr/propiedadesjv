@@ -13,6 +13,7 @@
     var viewport = document.getElementById('prop-gallery-viewport');
     var counterEl = document.getElementById('prop-gallery-counter');
     var dotsWrap = document.getElementById('prop-gallery-dots');
+    var thumbsWrap = document.getElementById('prop-gallery-thumbs');
     var btnPrev = document.getElementById('prop-gallery-prev');
     var btnNext = document.getElementById('prop-gallery-next');
     var btnOpen = document.getElementById('prop-gallery-open');
@@ -73,6 +74,22 @@
         });
     }
 
+    function setThumbs() {
+        if (!thumbsWrap) {
+            return;
+        }
+        var thumbs = thumbsWrap.querySelectorAll('.prop-gallery__thumb');
+        thumbs.forEach(function (thumb, i) {
+            var active = i === index;
+            thumb.classList.toggle('is-active', active);
+            thumb.setAttribute('aria-current', active ? 'true' : 'false');
+            if (active) {
+                var left = thumb.offsetLeft - (thumbsWrap.clientWidth / 2) + (thumb.clientWidth / 2);
+                thumbsWrap.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+            }
+        });
+    }
+
     function updateUI(extraPx) {
         index = clampIndex(index);
         if (track) {
@@ -111,6 +128,7 @@
         });
 
         setDots();
+        setThumbs();
     }
 
     function goTo(i) {
@@ -165,6 +183,19 @@
             })(d));
             dotsWrap.appendChild(dot);
         }
+    }
+
+    if (thumbsWrap && total > 1) {
+        thumbsWrap.querySelectorAll('.prop-gallery__thumb').forEach(function (thumb) {
+            thumb.addEventListener('click', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                goTo(parseInt(thumb.getAttribute('data-index'), 10) || 0);
+            });
+            thumb.addEventListener('pointerdown', function (e) {
+                e.stopPropagation();
+            });
+        });
     }
 
     function openLightbox() {
@@ -266,7 +297,7 @@
             if (e.pointerType === 'mouse' && e.button !== 0) {
                 return;
             }
-            if (e.target.closest('.prop-gallery__nav, .prop-gallery__zoom, .prop-gallery__dot, .prop-lightbox__close')) {
+            if (e.target.closest('.prop-gallery__nav, .prop-gallery__zoom, .prop-gallery__dot, .prop-gallery__thumb, .prop-lightbox__close')) {
                 return;
             }
             startX = e.clientX;

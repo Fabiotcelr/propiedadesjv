@@ -7,6 +7,7 @@ require_once __DIR__ . '/includes/functions.php';
 
 $pageTitle = 'Contacto';
 $navActive = 'contacto';
+$bodyClass = 'page-inner page-no-hero';
 $pageDescription = 'Escríbenos o agenda una cita. hola@inmobijv.com · WhatsApp disponible.';
 
 $enviado = false;
@@ -42,18 +43,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 require __DIR__ . '/includes/header.php';
-?>
-
-<?php
-renderPageHero(
-    'Contacto',
-    'Respuesta en menos de 24 horas hábiles. También puedes escribirnos por WhatsApp.',
-    'Hablemos',
-    [
-        ['label' => 'Inicio', 'href' => 'index.php'],
-        ['label' => 'Contacto'],
-    ]
-);
 ?>
 
 <section class="section">

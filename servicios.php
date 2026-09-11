@@ -1,6 +1,7 @@
 <?php
 $pageTitle = 'Servicios';
 $navActive = 'servicios';
+$bodyClass = 'page-inner page-no-hero';
 $pageDescription = 'Compra, venta, arriendo, asesoría, avalúos e inversión inmobiliaria en Medellín y Colombia.';
 require_once __DIR__ . '/includes/functions.php';
 require __DIR__ . '/includes/header.php';
@@ -37,18 +38,6 @@ $servicios = [
         'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18L9 11.25l4.306 4.307a11.95 11.95 0 015.814-5.519l2.74-1.22m0 0l-5.94-2.28m5.94 2.28l-2.28 5.941"/>',
     ],
 ];
-?>
-
-<?php
-renderPageHero(
-    'Todo lo que necesitas en un solo equipo',
-    'Desde la primera llamada hasta la firma. Sin intermediarios innecesarios.',
-    'Servicios JV',
-    [
-        ['label' => 'Inicio', 'href' => 'index.php'],
-        ['label' => 'Servicios'],
-    ]
-);
 ?>
 
 <section class="section">

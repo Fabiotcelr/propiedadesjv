@@ -1,21 +1,10 @@
 <?php
 $pageTitle = 'Nosotros';
 $navActive = 'nosotros';
+$bodyClass = 'page-inner page-no-hero';
 $pageDescription = 'Conoce a Inmobiliaria JV: inmobiliaria independiente en Medellín con más de 12 años de experiencia.';
 require_once __DIR__ . '/includes/functions.php';
 require __DIR__ . '/includes/header.php';
-?>
-
-<?php
-renderPageHero(
-    'Inmobiliaria JV',
-    'Independientes, locales y comprometidos con cada cliente que confía en nosotros.',
-    'Nuestra historia',
-    [
-        ['label' => 'Inicio', 'href' => 'index.php'],
-        ['label' => 'Nosotros'],
-    ]
-);
 ?>
 
 <section class="section">

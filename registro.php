@@ -79,7 +79,7 @@ renderPageHero(
                     <button type="submit" class="btn btn--gold" style="width:100%">Registrarme</button>
                 </form>
                 <p style="margin-top:1.25rem;font-size:0.9rem;color:var(--text-muted);text-align:center">
-                    ¿Ya tienes cuenta? <a href="login.php">Iniciar sesión</a>
+                    ¿Ya tienes cuenta? <a href="login.php" data-open-login>Iniciar sesión</a>
                 </p>
             <?php endif; ?>
         </div>
