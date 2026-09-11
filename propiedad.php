@@ -146,9 +146,13 @@ renderPageHero(
                             <?php endif; ?>
                             <span class="prop-gallery__counter" id="prop-gallery-counter">1 / <?= (int) $galeriaTotal ?></span>
                             <button type="button" class="prop-gallery__zoom" id="prop-gallery-open" aria-label="Ver en pantalla completa">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16zM8 11h6M11 8v6"/></svg>
                                 <span class="sr-only">Ampliar imagen</span>
                             </button>
                         </div>
+                        <?php if ($galeriaTotal > 1): ?>
+                            <div class="prop-gallery__dots" id="prop-gallery-dots" aria-hidden="true"></div>
+                        <?php endif; ?>
                     </div>
                 </div>
 

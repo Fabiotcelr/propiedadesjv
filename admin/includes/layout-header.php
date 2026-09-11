@@ -74,9 +74,12 @@ $adminRolEtiqueta = adminEtiquetaRol($adminRol);
             <a href="logout.php">Cerrar sesión</a>
         </div>
     </aside>
+    <div class="admin-sidebar-backdrop" id="admin-sidebar-backdrop" hidden></div>
     <div class="admin-main">
         <header class="admin-topbar">
-            <button type="button" class="admin-menu-btn" id="admin-menu-btn" aria-label="Menú">☰</button>
+            <button type="button" class="admin-menu-btn" id="admin-menu-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="admin-sidebar">
+                <span></span><span></span><span></span>
+            </button>
             <div class="admin-topbar__actions">
                 <div class="admin-topbar__user">
                     <span>Hola, <strong><?= e($adminNombre) ?></strong></span>

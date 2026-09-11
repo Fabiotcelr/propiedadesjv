@@ -29,7 +29,6 @@
         </div>
         <div class="container footer-bottom">
             <p>© <?= date('Y') ?> <?= e(SITE_NAME) ?>. Todos los derechos reservados.</p>
-            <a href="admin/login.php" class="footer-admin">Admin</a>
         </div>
     </footer>
 

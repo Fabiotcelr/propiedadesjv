@@ -47,7 +47,60 @@ require __DIR__ . '/includes/layout-header.php';
 <?php if ($error): ?><div class="alert alert--err"><?= e($error) ?></div><?php endif; ?>
 
 <div class="admin-card">
-    <div class="admin-table-wrap">
+    <div class="admin-prop-search">
+        <label class="sr-only" for="admin-prop-search">Buscar propiedades</label>
+        <input type="search" id="admin-prop-search" placeholder="Buscar por título, código o ciudad…">
+    </div>
+
+    <div class="admin-prop-cards">
+        <?php if (empty($propiedades)): ?>
+            <p class="admin-hint" style="text-align:center;padding:1rem 0">No hay propiedades.</p>
+        <?php endif; ?>
+        <?php foreach ($propiedades as $p):
+            $activa = ((int) ($p['activo'] ?? 1)) === 1;
+            $thumb = $p['foto_principal'] ? '../' . $p['foto_principal'] : '';
+            $busqueda = trim(($p['titulo'] ?? '') . ' ' . ($p['codigo'] ?? '') . ' ' . ($p['ciudad'] ?? '') . ' ' . ($p['tipo'] ?? ''));
+        ?>
+            <article class="admin-prop-card" data-search="<?= e($busqueda) ?>">
+                <?php if ($thumb): ?>
+                    <img src="<?= e($thumb) ?>" alt="" class="admin-prop-card__thumb">
+                <?php else: ?>
+                    <span class="admin-prop-card__thumb admin-prop-card__thumb--empty"></span>
+                <?php endif; ?>
+                <div class="admin-prop-card__body">
+                    <div class="admin-prop-card__top">
+                        <strong><?= e($p['titulo']) ?></strong>
+                        <?php if ((int) ($p['destacada'] ?? 0) === 1): ?>
+                            <span class="status status--new">★</span>
+                        <?php endif; ?>
+                    </div>
+                    <p class="admin-prop-card__meta">
+                        <?= !empty($p['codigo']) ? e($p['codigo']) . ' · ' : '' ?>
+                        <?= e($p['ciudad']) ?> · <?= e(etiquetaOperacion($p['tipo'])) ?>
+                    </p>
+                    <p class="admin-prop-card__price"><?php renderPrecioDisplay($p); ?></p>
+                    <div class="admin-prop-card__foot">
+                        <span class="status <?= $activa ? 'status--on' : 'status--off' ?>">
+                            <?= $activa ? 'Activa' : 'Inactiva' ?>
+                        </span>
+                        <?php if (!$soloLectura): ?>
+                            <div class="btn-group">
+                                <a href="editar-propiedad.php?id=<?= (int) $p['id'] ?>" class="btn btn--ghost btn--sm">Editar</a>
+                                <form method="post">
+                                    <input type="hidden" name="csrf" value="<?= e(adminCsrfToken()) ?>">
+                                    <input type="hidden" name="id" value="<?= (int) $p['id'] ?>">
+                                    <input type="hidden" name="action" value="toggle">
+                                    <button type="submit" class="btn btn--ghost btn--sm"><?= $activa ? 'Desactivar' : 'Activar' ?></button>
+                                </form>
+                            </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </article>
+        <?php endforeach; ?>
+    </div>
+
+    <div class="admin-table-wrap admin-table-wrap--desktop">
         <table class="admin-table admin-table--filterable">
             <thead>
                 <tr>

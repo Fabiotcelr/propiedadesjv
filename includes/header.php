@@ -4,11 +4,17 @@
  * $pageTitle, $navActive ('inicio'|'propiedades'|'servicios'|'nosotros'|'contacto')
  * $pageDescription (opcional)
  */
+require_once __DIR__ . '/web-session.php';
+sesionWebIniciar();
+
 $pageTitle = $pageTitle ?? SITE_NAME;
 $pageDescription = $pageDescription ?? 'Inmobiliaria independiente en Medellín. Compra, venta y arriendo con asesoría personalizada.';
 $navActive = $navActive ?? '';
 $bodyClass = $bodyClass ?? 'page-inner';
 $isHome = ($bodyClass === 'page-home');
+$usuarioWeb = usuarioWebActual();
+$loginNext = urlencode(urlPaginaActual());
+$loginHref = 'login.php?next=' . $loginNext;
 ?>
 <!DOCTYPE html>
 <html lang="es-CO">
@@ -40,9 +46,27 @@ $isHome = ($bodyClass === 'page-home');
                 <a href="servicios.php" class="<?= $navActive === 'servicios' ? 'is-active' : '' ?>">Servicios</a>
                 <a href="nosotros.php" class="<?= $navActive === 'nosotros' ? 'is-active' : '' ?>">Nosotros</a>
                 <a href="contacto.php" class="<?= $navActive === 'contacto' ? 'is-active' : '' ?>">Contacto</a>
+                <?php if ($usuarioWeb): ?>
+                    <?php if (usuarioWebPuedePanel()): ?>
+                        <a href="admin/dashboard.php">Panel</a>
+                    <?php endif; ?>
+                    <a href="logout.php?next=<?= $loginNext ?>">Salir</a>
+                <?php else: ?>
+                    <a href="<?= e($loginHref) ?>" class="<?= $navActive === 'login' ? 'is-active' : '' ?>">Iniciar sesión</a>
+                <?php endif; ?>
                 <a href="contacto.php" class="btn btn--gold nav-cta-mobile">Contactar</a>
             </nav>
-            <a href="contacto.php" class="btn btn--gold header-cta">Contactar</a>
+            <div class="header-actions">
+                <?php if ($usuarioWeb): ?>
+                    <?php if (usuarioWebPuedePanel()): ?>
+                        <a href="admin/dashboard.php" class="btn btn--outline header-login">Panel</a>
+                    <?php endif; ?>
+                    <a href="logout.php?next=<?= $loginNext ?>" class="btn btn--outline header-login">Salir</a>
+                <?php else: ?>
+                    <a href="<?= e($loginHref) ?>" class="btn btn--outline header-login">Iniciar sesión</a>
+                <?php endif; ?>
+                <a href="contacto.php" class="btn btn--gold header-cta">Contactar</a>
+            </div>
         </div>
     </header>
     <main id="main-content">

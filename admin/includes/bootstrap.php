@@ -18,6 +18,10 @@ function adminIniciarSesion(int $userId, string $nombre, string $rol = 'admin'):
     $_SESSION['admin_nombre'] = $nombre;
     $_SESSION['admin_rol'] = $rol === 'admin' ? 'admin' : 'agente';
     $_SESSION['admin_last_activity'] = time();
+    $_SESSION['usuario'] = $userId;
+    $_SESSION['usuario_nombre'] = $nombre;
+    $_SESSION['usuario_rol'] = $rol === 'admin' ? 'admin' : 'agente';
+    $_SESSION['usuario_panel'] = 1;
 }
 
 function adminRolActual(): string

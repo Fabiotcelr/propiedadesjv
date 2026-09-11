@@ -336,6 +336,18 @@ body.page-inner .site-header .nav-toggle span {
 .site-nav a:hover,
 .site-nav a.is-active { color: var(--gold); }
 
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+}
+
+.header-login {
+    padding: 0.65rem 1.15rem;
+    font-size: 0.85rem;
+}
+
 .header-cta { flex-shrink: 0; }
 
 .nav-toggle {
@@ -1427,15 +1439,13 @@ body.page-inner .site-header .nav-toggle span {
 
 .footer-bottom {
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
     align-items: center;
     padding: 1.25rem 0;
     border-top: 1px solid rgba(255,255,255,0.1);
     font-size: 0.8rem;
+    text-align: center;
 }
-
-.footer-admin { opacity: 0.4; font-size: 0.75rem; }
-.footer-admin:hover { opacity: 0.8; color: var(--gold); }
 
 /* WhatsApp float */
 .wa-float {
@@ -1601,7 +1611,8 @@ body.page-inner .site-header .nav-toggle span {
     touch-action: pan-y;
 }
 
-.prop-gallery__stage.is-dragging {
+.prop-gallery__stage.is-dragging,
+.prop-gallery__viewport.is-dragging {
     cursor: grabbing;
 }
 
@@ -1613,6 +1624,8 @@ body.page-inner .site-header .nav-toggle span {
     cursor: pointer;
     touch-action: pan-y;
     min-width: 0;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 .prop-gallery__track {
@@ -1645,7 +1658,7 @@ body.page-inner .site-header .nav-toggle span {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    z-index: 4;
+    z-index: 6;
     width: 52px;
     height: 52px;
     border: none;
@@ -1653,12 +1666,15 @@ body.page-inner .site-header .nav-toggle span {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.55);
     color: #fff;
     cursor: pointer;
     transition: background 0.2s ease, opacity 0.2s ease;
     opacity: 1;
     visibility: visible;
+    pointer-events: auto;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .prop-gallery__nav:hover {
@@ -1696,12 +1712,51 @@ body.page-inner .site-header .nav-toggle span {
 
 .prop-gallery__zoom {
     position: absolute;
-    inset: 0;
-    z-index: 2;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 6;
+    width: 44px;
+    height: 44px;
     border: none;
-    background: transparent;
-    cursor: zoom-in;
-    pointer-events: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    touch-action: manipulation;
+}
+
+.prop-gallery__zoom svg {
+    width: 20px;
+    height: 20px;
+}
+
+.prop-gallery__dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+}
+
+.prop-gallery__dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(27, 43, 75, 0.22);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.prop-gallery__dot.is-active {
+    width: 22px;
+    border-radius: 999px;
+    background: var(--gold);
 }
 
 /* Lightbox */
@@ -1945,6 +2000,42 @@ body.page-inner .site-header .nav-toggle span {
 
 .property-map .leaflet-control-attribution {
     font-size: 0.65rem;
+}
+
+.login-page {
+    max-width: 520px;
+}
+
+.login-card-public {
+    box-shadow: var(--shadow);
+}
+
+.login-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-top: 0.35rem;
+}
+
+.login-actions .btn {
+    width: 100%;
+    min-height: 48px;
+}
+
+.login-foot {
+    margin-top: 1.25rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.login-foot a {
+    color: var(--navy);
+    font-weight: 600;
+}
+
+.login-foot a:hover {
+    color: var(--gold-dark);
 }
 
 /* Forms */
@@ -2263,6 +2354,7 @@ body.page-inner .site-header .nav-toggle span {
     }
 
     .nav-toggle { display: flex; }
+    .header-actions { display: none; }
     .header-cta { display: none; }
     .nav-cta-mobile {
         display: inline-flex;
@@ -2474,21 +2566,51 @@ body.page-inner .site-header .nav-toggle span {
     }
 
     .prop-gallery__viewport {
-        height: min(52vw, 320px);
+        height: min(68vw, 380px);
+        touch-action: pan-y;
     }
 
     .prop-gallery__nav {
-        width: 44px;
-        height: 44px;
+        width: 48px;
+        height: 48px;
+        background: rgba(0, 0, 0, 0.68);
     }
 
     .prop-gallery__nav svg {
-        width: 22px;
-        height: 22px;
+        width: 24px;
+        height: 24px;
     }
 
-    .prop-gallery__nav--prev { left: 0.5rem; }
-    .prop-gallery__nav--next { right: 0.5rem; }
+    .prop-gallery__nav--prev { left: 0.65rem; }
+    .prop-gallery__nav--next { right: 0.65rem; }
+
+    .prop-gallery__zoom {
+        left: auto;
+        right: 0.65rem;
+        bottom: 0.65rem;
+        width: 42px;
+        height: 42px;
+    }
+
+    .prop-gallery__counter {
+        left: 0.65rem;
+        right: auto;
+        bottom: 0.65rem;
+    }
+
+    .prop-gallery__dots {
+        margin-top: 0.65rem;
+        gap: 0.5rem;
+    }
+
+    .prop-gallery__dot {
+        width: 10px;
+        height: 10px;
+    }
+
+    .prop-gallery__dot.is-active {
+        width: 26px;
+    }
 
     .contact-split { grid-template-columns: 1fr; }
     .footer-grid { grid-template-columns: 1fr; }

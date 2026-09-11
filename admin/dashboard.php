@@ -175,7 +175,7 @@ if ($esAdmin) {
 <div class="admin-card">
     <h2 class="admin-card__title">Últimas consultas (tarjetas)</h2>
     <div class="admin-table-wrap">
-        <table class="admin-table">
+        <table class="admin-table admin-table--stack">
             <thead>
                 <tr>
                     <th>Fecha</th>
@@ -187,10 +187,10 @@ if ($esAdmin) {
             <tbody>
                 <?php foreach ($ultimasConsultas as $c): ?>
                     <tr>
-                        <td class="mono" style="font-size:0.78rem"><?= e(date('d/m/Y H:i', strtotime($c['created_at']))) ?></td>
-                        <td><?= e($c['propiedad_titulo']) ?></td>
-                        <td><?= e($c['nombre']) ?></td>
-                        <td>
+                        <td class="mono" style="font-size:0.78rem" data-label="Fecha"><?= e(date('d/m/Y H:i', strtotime($c['created_at']))) ?></td>
+                        <td data-label="Propiedad"><?= e($c['propiedad_titulo']) ?></td>
+                        <td data-label="Cliente"><?= e($c['nombre']) ?></td>
+                        <td data-label="Estado">
                             <span class="status <?= (int) $c['contactado'] ? 'status--on' : 'status--new' ?>">
                                 <?= (int) $c['contactado'] ? 'Contactado' : 'Pendiente' ?>
                             </span>
