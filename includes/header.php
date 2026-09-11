@@ -16,6 +16,9 @@ $isHome = ($bodyClass === 'page-home');
 $usuarioWeb = usuarioWebActual();
 $loginNext = urlencode(urlPaginaActual());
 $loginHref = 'login.php?next=' . $loginNext;
+if (function_exists('cargarFavoritosGlobales')) {
+    cargarFavoritosGlobales($conn ?? null, $usuarioWeb);
+}
 ?>
 <!DOCTYPE html>
 <html lang="es-CO">
@@ -31,7 +34,7 @@ $loginHref = 'login.php?next=' . $loginNext;
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= ASSETS ?>/css/style.css">
 </head>
-<body class="<?= e($bodyClass ?? '') ?>">
+<body class="<?= e($bodyClass ?? '') ?>" data-logged-in="<?= $usuarioWeb ? '1' : '0' ?>">
     <header class="site-header<?= $isHome ? ' site-header--home' : ' site-header--solid' ?>" id="site-header">
         <div class="container header-inner">
             <a href="index.php" class="logo" aria-label="<?= e(SITE_NAME) ?> — Inicio">

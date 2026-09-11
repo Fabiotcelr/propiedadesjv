@@ -11,6 +11,7 @@ define('SITE_PHONE_RAW', '573000000000'); // WhatsApp sin + ni espacios — actu
 define('SITE_ADDRESS', 'Medellín, Antioquia, Colombia');
 
 define('PROPS_PER_PAGE', 9);
+define('PROPS_PER_PAGE_MOBILE', 6);
 define('PROPS_FEATURED', 6);
 define('PROPS_HOME_GRID', 8);
 

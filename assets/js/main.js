@@ -311,7 +311,119 @@
         if (loginModal.getAttribute('data-open-on-load') === '1' || params.get('login') === '1' || params.get('expired') === '1') {
             openLoginModal();
         }
+
+        initPasswordToggles(loginModal);
     }
+
+    /* Mostrar / ocultar contraseña */
+    function initPasswordToggles(root) {
+        var scope = root || document;
+        scope.querySelectorAll('[data-password-toggle]').forEach(function (btn) {
+            if (btn.dataset.passwordReady === '1') return;
+            btn.dataset.passwordReady = '1';
+
+            btn.addEventListener('click', function () {
+                var wrap = btn.closest('.password-field');
+                var input = wrap ? wrap.querySelector('input') : null;
+                if (!input) return;
+
+                var mostrar = input.type === 'password';
+                input.type = mostrar ? 'text' : 'password';
+                btn.classList.toggle('is-on', mostrar);
+                btn.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+                btn.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+                btn.setAttribute('title', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            });
+        });
+    }
+
+    initPasswordToggles(document);
+
+    /* Favoritos — corazón en tarjetas y ficha */
+    function actualizarBotonFavorito(btn, on) {
+        btn.classList.toggle('is-on', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.setAttribute('aria-label', on ? 'Quitar de favoritos' : 'Agregar a favoritos');
+        btn.setAttribute('title', on ? 'Quitar de favoritos' : 'Guardar en favoritos');
+    }
+
+    function abrirLoginFavoritos() {
+        var loginModal = document.getElementById('modal-login');
+        if (loginModal) {
+            loginModal.hidden = false;
+            loginModal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            var first = document.getElementById('login-modal-email');
+            if (first) first.focus();
+            return;
+        }
+        var openLogin = document.querySelector('[data-open-login]');
+        if (openLogin) {
+            openLogin.click();
+            return;
+        }
+        window.location.href = 'index.php?login=1';
+    }
+
+    document.addEventListener('click', function (e) {
+        var btn = e.target.closest('.js-fav');
+        if (!btn || btn.disabled) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (btn.getAttribute('data-requires-login') === '1') {
+            abrirLoginFavoritos();
+            return;
+        }
+
+        var propId = btn.getAttribute('data-propiedad-id');
+        if (!propId) return;
+
+        btn.disabled = true;
+        var fd = new FormData();
+        fd.append('propiedad_id', propId);
+
+        fetch('api/favorito.php', { method: 'POST', body: fd, credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                btn.disabled = false;
+
+                if (data.login) {
+                    abrirLoginFavoritos();
+                    return;
+                }
+                if (!data.ok) {
+                    window.alert(data.error || 'No se pudo guardar el favorito.');
+                    return;
+                }
+
+                var on = !!data.favorito;
+                document.querySelectorAll('.js-fav[data-propiedad-id="' + propId + '"]').forEach(function (el) {
+                    actualizarBotonFavorito(el, on);
+                });
+
+                var countEl = document.getElementById('account-fav-count');
+                if (countEl && typeof data.total === 'number') {
+                    countEl.textContent = String(data.total);
+                }
+
+                if (!on) {
+                    var card = btn.closest('.property-card');
+                    var grid = document.getElementById('account-favs-grid');
+                    if (card && grid) {
+                        card.remove();
+                        if (!grid.querySelector('.property-card')) {
+                            window.location.reload();
+                        }
+                    }
+                }
+            })
+            .catch(function () {
+                btn.disabled = false;
+                window.alert('Error de conexión. Intenta de nuevo.');
+            });
+    });
 
     /* Carrusel horizontal (destacadas) */
     document.querySelectorAll('[data-carousel]').forEach(function (root) {

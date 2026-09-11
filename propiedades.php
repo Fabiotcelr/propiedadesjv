@@ -19,7 +19,7 @@ $page = $f['page'];
 $dbError = null;
 
 try {
-    $result = listarPropiedades($conn, $f, PROPS_PER_PAGE, $page);
+    $result = listarPropiedades($conn, $f, propiedadesPorPagina(), $page);
     $items = $result['items'];
     $total = $result['total'];
     $pages = $result['pages'];
@@ -92,7 +92,7 @@ require __DIR__ . '/includes/header.php';
             </form>
         </aside>
 
-        <div>
+        <div id="listado">
             <div class="listings-toolbar">
                 <p class="listings-count">
                     <?php if (!$dbError): ?>
@@ -100,6 +100,19 @@ require __DIR__ . '/includes/header.php';
                         <?php if ($pages > 1): ?> · Página <?= (int) $page ?> de <?= (int) $pages ?><?php endif; ?>
                     <?php endif; ?>
                 </p>
+                <?php if (!$dbError && $pages > 1): ?>
+                    <div class="listings-toolbar__pager">
+                        <?php
+                        $qsTop = queryPropiedades();
+                        $baseTop = 'propiedades.php?' . ($qsTop !== '' ? $qsTop . '&' : '');
+                        if ($page > 1): ?>
+                            <a class="listings-pager-btn" href="<?= e($baseTop . 'page=' . ($page - 1) . '#listado') ?>">Anterior</a>
+                        <?php endif; ?>
+                        <?php if ($page < $pages): ?>
+                            <a class="listings-pager-btn listings-pager-btn--next" href="<?= e($baseTop . 'page=' . ($page + 1) . '#listado') ?>">Siguiente</a>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
             </div>
 
             <?php if ($dbError): ?>
@@ -110,36 +123,25 @@ require __DIR__ . '/includes/header.php';
                     <p>Prueba ampliando los filtros o <a href="propiedades.php" class="text-link">ver todo el catálogo</a>.</p>
                 </div>
             <?php else: ?>
-                <div class="properties-grid">
-                    <?php foreach ($items as $p) {
-                        include __DIR__ . '/includes/property-card.php';
-                    } ?>
+                <div class="listings-cards" data-carousel>
+                    <div class="properties-grid" data-carousel-track>
+                        <?php foreach ($items as $p) {
+                            include __DIR__ . '/includes/property-card.php';
+                        } ?>
+                    </div>
+                    <?php if (count($items) > 1): ?>
+                        <button type="button" class="listings-cards__nav listings-cards__nav--prev" data-carousel-prev aria-label="Tarjeta anterior">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                            <span>Anterior</span>
+                        </button>
+                        <button type="button" class="listings-cards__nav listings-cards__nav--next" data-carousel-next aria-label="Tarjeta siguiente">
+                            <span>Siguiente</span>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    <?php endif; ?>
                 </div>
 
-                <?php if ($pages > 1):
-                    $qs = queryPropiedades();
-                ?>
-                    <nav class="pagination" aria-label="Paginación">
-                        <?php if ($page > 1): ?>
-                            <a href="?<?= e($qs) ?>&page=<?= $page - 1 ?>" aria-label="Anterior">←</a>
-                        <?php endif; ?>
-                        <?php for ($i = 1; $i <= $pages; $i++):
-                            if ($pages > 7 && abs($i - $page) > 2 && $i !== 1 && $i !== $pages) {
-                                if ($i === 2 || $i === $pages - 1) echo '<span>…</span>';
-                                continue;
-                            }
-                        ?>
-                            <?php if ($i === $page): ?>
-                                <span class="is-current" aria-current="page"><?= $i ?></span>
-                            <?php else: ?>
-                                <a href="?<?= e($qs) ?>&page=<?= $i ?>"><?= $i ?></a>
-                            <?php endif; ?>
-                        <?php endfor; ?>
-                        <?php if ($page < $pages): ?>
-                            <a href="?<?= e($qs) ?>&page=<?= $page + 1 ?>" aria-label="Siguiente">→</a>
-                        <?php endif; ?>
-                    </nav>
-                <?php endif; ?>
+                <?php renderPaginacionListado((int) $page, (int) $pages); ?>
             <?php endif; ?>
         </div>
     </div>

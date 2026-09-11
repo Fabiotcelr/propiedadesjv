@@ -826,6 +826,311 @@ function renderSelectCodigoPais(string $id, string $selected = '+57'): void
     echo '</select>';
 }
 
+function esPeticionMovil(): bool
+{
+    $ua = strtolower((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''));
+
+    return (bool) preg_match('/android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini|mobile/i', $ua);
+}
+
+function propiedadesPorPagina(): int
+{
+    return esPeticionMovil() ? PROPS_PER_PAGE_MOBILE : PROPS_PER_PAGE;
+}
+
+function renderPaginacionListado(int $page, int $pages, string $archivo = 'propiedades.php'): void
+{
+    if ($pages <= 1) {
+        return;
+    }
+
+    $qs = queryPropiedades();
+    $base = $archivo . '?' . ($qs !== '' ? $qs . '&' : '');
+    $prevHref = $page > 1 ? $base . 'page=' . ($page - 1) . '#listado' : '';
+    $nextHref = $page < $pages ? $base . 'page=' . ($page + 1) . '#listado' : '';
+    ?>
+    <nav class="pagination pagination--listings" aria-label="Paginación de propiedades">
+        <?php if ($prevHref !== ''): ?>
+            <a class="pagination__step" href="<?= e($prevHref) ?>">Anterior</a>
+        <?php else: ?>
+            <span class="pagination__step is-disabled" aria-disabled="true">Anterior</span>
+        <?php endif; ?>
+
+        <p class="pagination__status">Página <?= (int) $page ?> de <?= (int) $pages ?></p>
+
+        <?php if ($nextHref !== ''): ?>
+            <a class="pagination__step pagination__step--next" href="<?= e($nextHref) ?>">Siguiente</a>
+        <?php else: ?>
+            <span class="pagination__step is-disabled" aria-disabled="true">Siguiente</span>
+        <?php endif; ?>
+
+        <div class="pagination__pages">
+            <?php for ($i = 1; $i <= $pages; $i++):
+                if ($pages > 7 && abs($i - $page) > 2 && $i !== 1 && $i !== $pages) {
+                    if ($i === 2 || $i === $pages - 1) {
+                        echo '<span>…</span>';
+                    }
+                    continue;
+                }
+                if ($i === $page): ?>
+                    <span class="is-current" aria-current="page"><?= $i ?></span>
+                <?php else: ?>
+                    <a href="<?= e($base . 'page=' . $i . '#listado') ?>"><?= $i ?></a>
+                <?php endif;
+            endfor; ?>
+        </div>
+    </nav>
+    <?php
+}
+
+/**
+ * @param array{required?:bool,autocomplete?:string,hint?:string,minlength?:int,value?:string} $opts
+ */
+function renderCampoPassword(string $id, string $name, string $label, array $opts = []): void
+{
+    $required = array_key_exists('required', $opts) ? (bool) $opts['required'] : true;
+    $autocomplete = (string) ($opts['autocomplete'] ?? 'current-password');
+    $hint = (string) ($opts['hint'] ?? '');
+    $minlength = isset($opts['minlength']) ? (int) $opts['minlength'] : 0;
+    $value = (string) ($opts['value'] ?? '');
+    ?>
+    <div class="form-field">
+        <label for="<?= e($id) ?>"><?= e($label) ?></label>
+        <div class="password-field">
+            <input
+                type="password"
+                id="<?= e($id) ?>"
+                name="<?= e($name) ?>"
+                <?= $required ? 'required' : '' ?>
+                <?= $minlength > 0 ? 'minlength="' . $minlength . '"' : '' ?>
+                autocomplete="<?= e($autocomplete) ?>"
+                value="<?= e($value) ?>"
+            >
+            <button type="button" class="password-toggle" data-password-toggle aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña">
+                <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.75-6.75 9.75-6.75S21.75 12 21.75 12s-3.75 6.75-9.75 6.75S2.25 12 2.25 12z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c1.841 0 3.573-.487 5.077-1.337M6.228 6.228A10.451 10.451 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.522 10.522 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88"/>
+                </svg>
+            </button>
+        </div>
+        <?php if ($hint !== ''): ?>
+            <small class="form-hint"><?= e($hint) ?></small>
+        <?php endif; ?>
+    </div>
+    <?php
+}
+
+function asegurarTablaFavoritos(mysqli $conn): void
+{
+    static $hecho = false;
+    if ($hecho) {
+        return;
+    }
+    $hecho = true;
+    try {
+        $conn->query(
+            'CREATE TABLE IF NOT EXISTS favoritos (
+                id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                usuario_id INT UNSIGNED NOT NULL,
+                propiedad_id INT UNSIGNED NOT NULL,
+                created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (id),
+                UNIQUE KEY uq_favorito_usuario_propiedad (usuario_id, propiedad_id),
+                KEY idx_favoritos_usuario (usuario_id),
+                KEY idx_favoritos_propiedad (propiedad_id)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+        );
+    } catch (Throwable $e) {
+    }
+}
+
+function idsFavoritosUsuario(mysqli $conn, int $usuarioId): array
+{
+    asegurarTablaFavoritos($conn);
+    $ids = [];
+    if ($usuarioId <= 0) {
+        return $ids;
+    }
+    try {
+        $stmt = $conn->prepare('SELECT propiedad_id FROM favoritos WHERE usuario_id = ?');
+        if ($stmt === false) {
+            return $ids;
+        }
+        $stmt->bind_param('i', $usuarioId);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        while ($row = $res->fetch_assoc()) {
+            $ids[(int) $row['propiedad_id']] = true;
+        }
+        $stmt->close();
+    } catch (Throwable $e) {
+    }
+
+    return $ids;
+}
+
+function cargarFavoritosGlobales(?mysqli $conn, ?array $usuario): void
+{
+    if (isset($GLOBALS['favoritos_ids']) && is_array($GLOBALS['favoritos_ids'])) {
+        return;
+    }
+    $GLOBALS['favoritos_ids'] = [];
+    if (!$conn instanceof mysqli || empty($usuario['id'])) {
+        return;
+    }
+    $GLOBALS['favoritos_ids'] = idsFavoritosUsuario($conn, (int) $usuario['id']);
+}
+
+function esFavoritoId(int $propiedadId): bool
+{
+    return !empty($GLOBALS['favoritos_ids'][$propiedadId]);
+}
+
+function contarFavoritosUsuario(mysqli $conn, int $usuarioId): int
+{
+    asegurarTablaFavoritos($conn);
+    try {
+        $stmt = $conn->prepare(
+            'SELECT COUNT(*) AS t
+             FROM favoritos f
+             INNER JOIN propiedades p ON p.id = f.propiedad_id
+             WHERE f.usuario_id = ? AND ' . activoWhere()
+        );
+        if ($stmt === false) {
+            return 0;
+        }
+        $stmt->bind_param('i', $usuarioId);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        return (int) ($row['t'] ?? 0);
+    } catch (Throwable $e) {
+        return 0;
+    }
+}
+
+function listarPropiedadesFavoritas(mysqli $conn, int $usuarioId): array
+{
+    asegurarTablaFavoritos($conn);
+    $items = [];
+    try {
+        $stmt = $conn->prepare(
+            'SELECT p.id, p.codigo, p.titulo, p.descripcion, p.ciudad, p.barrio, p.tipo, p.categoria,
+                    p.precio, p.moneda, p.habitaciones, p.banos, p.area_m2, p.area_total_m2,
+                    p.area_construida_m2, p.parqueadero, p.estrato, p.foto_principal, p.whatsapp, p.destacada
+             FROM favoritos f
+             INNER JOIN propiedades p ON p.id = f.propiedad_id
+             WHERE f.usuario_id = ? AND ' . activoWhere() . '
+             ORDER BY f.created_at DESC'
+        );
+        if ($stmt === false) {
+            return $items;
+        }
+        $stmt->bind_param('i', $usuarioId);
+        $stmt->execute();
+        $res = $stmt->get_result();
+        while ($row = $res->fetch_assoc()) {
+            $items[] = $row;
+        }
+        $stmt->close();
+    } catch (Throwable $e) {
+    }
+
+    return $items;
+}
+
+/**
+ * @return array{ok:bool,favorito?:bool,total?:int,error?:string}
+ */
+function toggleFavorito(mysqli $conn, int $usuarioId, int $propiedadId): array
+{
+    if ($usuarioId <= 0 || $propiedadId <= 0) {
+        return ['ok' => false, 'error' => 'Datos inválidos.'];
+    }
+
+    asegurarTablaFavoritos($conn);
+
+    $existe = obtenerPropiedad($conn, $propiedadId);
+    if (!$existe) {
+        try {
+            $chk = $conn->prepare('SELECT id FROM propiedades WHERE id = ? LIMIT 1');
+            if ($chk) {
+                $chk->bind_param('i', $propiedadId);
+                $chk->execute();
+                $existe = $chk->get_result()->fetch_assoc();
+                $chk->close();
+            }
+        } catch (Throwable $e) {
+            $existe = null;
+        }
+        if (!$existe) {
+            return ['ok' => false, 'error' => 'Propiedad no encontrada.'];
+        }
+    }
+
+    try {
+        $stmt = $conn->prepare('SELECT id FROM favoritos WHERE usuario_id = ? AND propiedad_id = ? LIMIT 1');
+        if ($stmt === false) {
+            return ['ok' => false, 'error' => 'No se pudo usar la tabla favoritos. Ejecuta database/add_favoritos.sql'];
+        }
+        $stmt->bind_param('ii', $usuarioId, $propiedadId);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if ($row) {
+            $del = $conn->prepare('DELETE FROM favoritos WHERE usuario_id = ? AND propiedad_id = ?');
+            $del->bind_param('ii', $usuarioId, $propiedadId);
+            $del->execute();
+            $del->close();
+            $favorito = false;
+        } else {
+            $ins = $conn->prepare('INSERT INTO favoritos (usuario_id, propiedad_id) VALUES (?, ?)');
+            $ins->bind_param('ii', $usuarioId, $propiedadId);
+            $ins->execute();
+            $ins->close();
+            $favorito = true;
+        }
+
+        return [
+            'ok' => true,
+            'favorito' => $favorito,
+            'total' => contarFavoritosUsuario($conn, $usuarioId),
+        ];
+    } catch (Throwable $e) {
+        $msg = 'No se pudo guardar el favorito.';
+        if ($conn->errno) {
+            $msg .= ' (' . $conn->error . ')';
+        }
+        $msg .= ' Ejecuta database/add_favoritos.sql en phpMyAdmin si la tabla no existe.';
+
+        return ['ok' => false, 'error' => $msg];
+    }
+}
+
+function renderBotonFavorito(int $propiedadId, string $class = 'property-card__fav'): void
+{
+    $on = esFavoritoId($propiedadId);
+    $logged = function_exists('usuarioWebActual') && usuarioWebActual();
+    ?>
+    <button type="button"
+            class="<?= e($class) ?> js-fav<?= $on ? ' is-on' : '' ?>"
+            data-propiedad-id="<?= (int) $propiedadId ?>"
+            data-requires-login="<?= $logged ? '0' : '1' ?>"
+            aria-pressed="<?= $on ? 'true' : 'false' ?>"
+            aria-label="<?= $on ? 'Quitar de favoritos' : 'Agregar a favoritos' ?>"
+            title="<?= $on ? 'Quitar de favoritos' : 'Guardar en favoritos' ?>">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+    </button>
+    <?php
+}
+
 function renderCampoTelefono(string $id, string $label = 'Teléfono *'): void
 {
     $selected = normalizarCodigoPais($_POST['codigo_pais'] ?? '+57');

@@ -37,10 +37,11 @@ unset($_SESSION['login_error']);
                 <label for="login-modal-email">Correo electrónico</label>
                 <input type="email" id="login-modal-email" name="email" required autocomplete="email">
             </div>
-            <div class="form-field">
-                <label for="login-modal-password">Contraseña</label>
-                <input type="password" id="login-modal-password" name="password" required autocomplete="current-password">
-            </div>
+            <?php
+            renderCampoPassword('login-modal-password', 'password', 'Contraseña', [
+                'autocomplete' => 'current-password',
+            ]);
+            ?>
             <button type="submit" class="btn btn--gold" style="width:100%">Ingresar</button>
         </form>
         <p class="login-foot">

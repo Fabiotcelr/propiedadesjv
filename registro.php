@@ -73,15 +73,17 @@ require __DIR__ . '/includes/header.php';
                     <input type="email" id="email" name="email" required autocomplete="email" value="<?= e($_POST['email'] ?? '') ?>">
                 </div>
                 <?php renderCampoTelefono('telefono', 'Teléfono *'); ?>
-                <div class="form-field">
-                    <label for="password">Contraseña *</label>
-                    <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
-                    <small style="color:var(--text-muted)">Mínimo 8 caracteres.</small>
-                </div>
-                <div class="form-field">
-                    <label for="password_confirmar">Confirmar contraseña *</label>
-                    <input type="password" id="password_confirmar" name="password_confirmar" required minlength="8" autocomplete="new-password">
-                </div>
+                <?php
+                renderCampoPassword('password', 'password', 'Contraseña *', [
+                    'autocomplete' => 'new-password',
+                    'minlength' => 8,
+                    'hint' => 'Mínimo 8 caracteres. Usa el ojo para verla.',
+                ]);
+                renderCampoPassword('password_confirmar', 'password_confirmar', 'Confirmar contraseña *', [
+                    'autocomplete' => 'new-password',
+                    'minlength' => 8,
+                ]);
+                ?>
                 <button type="submit" class="btn btn--gold" style="width:100%">Registrarme</button>
             </form>
             <p class="login-foot">

@@ -22,6 +22,7 @@ $cardDestacada = false;
             <span class="badge badge--featured">Destacado</span>
         <?php endif; ?>
     </a>
+    <?php renderBotonFavorito((int) $p['id']); ?>
     <div class="property-card__body">
         <div class="property-card__top">
             <span class="property-card__cat mono-label"><?= e(etiquetaCategoriaPropiedad($p)) ?></span>

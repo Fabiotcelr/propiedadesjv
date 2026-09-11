@@ -151,7 +151,10 @@ require __DIR__ . '/includes/header.php';
                     <span class="badge badge--<?= $p['tipo'] === 'arriendo' ? 'rent' : 'sale' ?>" style="position:static"><?= e(etiquetaOperacion($p['tipo'])) ?></span>
                     <span class="badge" style="position:static;background:var(--bg);color:var(--navy)"><?= e(etiquetaCategoria($p['categoria'])) ?></span>
                 </div>
-                <h1 class="section-title" style="font-size:clamp(1.75rem,4vw,2.5rem);margin-bottom:0.5rem"><?= e($p['titulo']) ?></h1>
+                <div class="detail-title-row">
+                    <h1 class="section-title" style="font-size:clamp(1.75rem,4vw,2.5rem);margin-bottom:0"><?= e($p['titulo']) ?></h1>
+                    <?php renderBotonFavorito((int) $p['id'], 'detail-fav'); ?>
+                </div>
                 <p class="property-card__loc detail-ubicacion"><?= e(ubicacionPropiedad($p)) ?></p>
                 <div class="detail-inline-meta">
                     <p class="detail-inline-meta__price"><?php renderPrecioDisplay($p); ?></p>

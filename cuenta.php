@@ -56,58 +56,118 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $rolLabel = (($usuario['rol'] ?? '') === 'usuario') ? 'Usuario' : etiquetaRolPublico($usuario['rol'] ?? 'usuario');
+$favoritos = [];
+$totalFavoritos = 0;
+$favoritosError = null;
+try {
+    asegurarTablaFavoritos($conn);
+    $favoritos = listarPropiedadesFavoritas($conn, (int) $usuario['id']);
+    $totalFavoritos = count($favoritos);
+} catch (Throwable $e) {
+    $favoritosError = 'No se pudo cargar favoritos. Ejecuta database/add_favoritos.sql en MySQL.';
+}
+
+$primerNombre = trim(explode(' ', (string) $usuario['nombre'])[0] ?? '');
+if ($primerNombre === '') {
+    $primerNombre = 'usuario';
+}
 
 require __DIR__ . '/includes/header.php';
 ?>
 
 <section class="section">
-    <div class="container account-page">
-        <div class="form-card">
-            <h1 class="section-title" style="font-size:1.6rem;margin-bottom:0.35rem">Mi cuenta</h1>
-            <p class="account-page__hint">Estos datos son de tu perfil de usuario.</p>
+    <div class="container account-dash">
+        <header class="account-dash__head">
+            <div>
+                <p class="account-dash__eyebrow">Mi espacio</p>
+                <h1 class="section-title">Hola, <?= e($primerNombre) ?></h1>
+                <p class="account-page__hint">Guarda inmuebles, revisa tu perfil y cambia tu contraseña cuando quieras.</p>
+            </div>
+            <a href="propiedades.php" class="btn btn--gold">Explorar propiedades</a>
+        </header>
 
-            <dl class="account-dl">
-                <div>
-                    <dt>Nombre</dt>
-                    <dd><?= e($usuario['nombre']) ?></dd>
-                </div>
-                <div>
-                    <dt>Correo electrónico</dt>
-                    <dd><?= e($email !== '' ? $email : '—') ?></dd>
-                </div>
-                <div>
-                    <dt>Teléfono</dt>
-                    <dd><?= e($telefono !== '' ? $telefono : '—') ?></dd>
-                </div>
-                <div>
-                    <dt>Rol</dt>
-                    <dd><?= e($rolLabel) ?></dd>
-                </div>
-            </dl>
+        <div class="account-stats">
+            <div class="account-stat">
+                <strong id="account-fav-count"><?= (int) $totalFavoritos ?></strong>
+                <span>Favoritos guardados</span>
+            </div>
+            <div class="account-stat">
+                <strong><?= e($rolLabel) ?></strong>
+                <span>Tipo de cuenta</span>
+            </div>
+        </div>
 
-            <?php if ($mensaje): ?><div class="alert alert--success"><?= e($mensaje) ?></div><?php endif; ?>
-            <?php if ($error): ?><div class="alert alert--error"><?= e($error) ?></div><?php endif; ?>
+        <div class="account-dash__layout">
+            <section class="account-dash__favs" aria-labelledby="account-favs-title">
+                <h2 id="account-favs-title">Propiedades favoritas</h2>
+                <?php if ($favoritosError): ?>
+                    <div class="alert alert--error"><?= e($favoritosError) ?></div>
+                <?php elseif ($favoritos === []): ?>
+                    <div class="empty-state empty-state--account">
+                        <strong>Aún no tienes favoritos</strong>
+                        <p>En el catálogo, toca el corazón de una tarjeta para guardarla aquí.</p>
+                        <p style="margin-top:1rem"><a href="propiedades.php" class="btn btn--navy">Ver catálogo</a></p>
+                    </div>
+                <?php else: ?>
+                    <div class="properties-grid properties-grid--account" id="account-favs-grid">
+                        <?php foreach ($favoritos as $p) {
+                            include __DIR__ . '/includes/property-card.php';
+                        } ?>
+                    </div>
+                <?php endif; ?>
+            </section>
 
-            <h2 style="font-size:1.05rem;margin:1.5rem 0 0.75rem">Cambiar contraseña</h2>
-            <form method="post" novalidate>
-                <div class="form-field">
-                    <label for="password_actual">Contraseña actual</label>
-                    <input type="password" id="password_actual" name="password_actual" required autocomplete="current-password">
+            <aside class="account-dash__side">
+                <div class="form-card">
+                    <h2 class="account-side-title">Tu perfil</h2>
+                    <dl class="account-dl">
+                        <div>
+                            <dt>Nombre</dt>
+                            <dd><?= e($usuario['nombre']) ?></dd>
+                        </div>
+                        <div>
+                            <dt>Correo electrónico</dt>
+                            <dd><?= e($email !== '' ? $email : '—') ?></dd>
+                        </div>
+                        <div>
+                            <dt>Teléfono</dt>
+                            <dd><?= e($telefono !== '' ? $telefono : '—') ?></dd>
+                        </div>
+                        <div>
+                            <dt>Rol</dt>
+                            <dd><?= e($rolLabel) ?></dd>
+                        </div>
+                    </dl>
                 </div>
-                <div class="form-field">
-                    <label for="password_nueva">Nueva contraseña</label>
-                    <input type="password" id="password_nueva" name="password_nueva" required minlength="8" autocomplete="new-password">
-                </div>
-                <div class="form-field">
-                    <label for="password_confirmar">Confirmar nueva contraseña</label>
-                    <input type="password" id="password_confirmar" name="password_confirmar" required minlength="8" autocomplete="new-password">
-                </div>
-                <button type="submit" class="btn btn--navy" style="width:100%">Guardar contraseña</button>
-            </form>
 
-            <p class="login-foot">
-                <a href="logout.php?next=index.php">Cerrar sesión</a>
-            </p>
+                <div class="form-card">
+                    <h2 class="account-side-title">Cambiar contraseña</h2>
+                    <?php if ($mensaje): ?><div class="alert alert--success"><?= e($mensaje) ?></div><?php endif; ?>
+                    <?php if ($error): ?><div class="alert alert--error"><?= e($error) ?></div><?php endif; ?>
+
+                    <form method="post" novalidate>
+                        <?php
+                        renderCampoPassword('password_actual', 'password_actual', 'Contraseña actual', [
+                            'autocomplete' => 'current-password',
+                        ]);
+                        renderCampoPassword('password_nueva', 'password_nueva', 'Nueva contraseña', [
+                            'autocomplete' => 'new-password',
+                            'minlength' => 8,
+                            'hint' => 'Mínimo 8 caracteres.',
+                        ]);
+                        renderCampoPassword('password_confirmar', 'password_confirmar', 'Confirmar nueva contraseña', [
+                            'autocomplete' => 'new-password',
+                            'minlength' => 8,
+                        ]);
+                        ?>
+                        <button type="submit" class="btn btn--navy" style="width:100%">Guardar contraseña</button>
+                    </form>
+
+                    <p class="login-foot">
+                        <a href="logout.php?next=index.php">Cerrar sesión</a>
+                    </p>
+                </div>
+            </aside>
         </div>
     </div>
 </section>
