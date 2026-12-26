@@ -2,7 +2,7 @@
 $pageTitle = 'Nosotros';
 $navActive = 'nosotros';
 $bodyClass = 'page-inner page-no-hero';
-$pageDescription = 'Conoce a Propiedades JV: inmobiliaria independiente en Medellín con más de 10 años de experiencia.';
+$pageDescription = 'Conoce a Propiedades JV: inmobiliaria independiente en Medellín con 7 años de experiencia.';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/functions.php';
 require __DIR__ . '/includes/header.php';
@@ -15,7 +15,7 @@ require __DIR__ . '/includes/header.php';
         </div>
         <div class="split__content">
             <h2 class="section-title">Nacimos en Medellín para ponerle rostro al sector inmobiliario</h2>
-            <p>Propiedades JV surge de una convicción simple: el mercado inmobiliario necesita menos ruido y más verdad. Empezamos como comisionistas, cerrando ventas una a una, y hoy trabajamos para consolidarnos como compañía. Llevamos más de 10 años acompañando familias e inversionistas en compras, ventas y arriendos en el Valle de Aburrá y otras ciudades.</p>
+            <p>Propiedades JV surge de una convicción simple: el mercado inmobiliario necesita menos ruido y más verdad. Empezamos como comisionistas, cerrando ventas una a una, y hoy trabajamos para consolidarnos como compañía. Llevamos 7 años acompañando familias e inversionistas en compras, ventas y arriendos en el Valle de Aburrá y otras ciudades.</p>
             <p>No somos una franquicia ni un call center. Conoces quién te atiende, tienes su WhatsApp y recibes respuestas honestas — aunque no sean las que querías escuchar.</p>
             <p>Nuestro catálogo digital se alimenta en tiempo real de nuestra base de datos: cada propiedad que ves en el sitio existe y está disponible para consulta.</p>
         </div>
@@ -56,17 +56,10 @@ require __DIR__ . '/includes/header.php';
         </header>
         <div class="timeline">
             <div class="timeline-item">
-                <span class="timeline-year">2013</span>
+                <span class="timeline-year">2019</span>
                 <div>
                     <h3>Inicio en Medellín</h3>
                     <p style="color:var(--text-muted)">Primeras ventas y arriendos en El Poblado y Laureles.</p>
-                </div>
-            </div>
-            <div class="timeline-item">
-                <span class="timeline-year">2018</span>
-                <div>
-                    <h3>Expansión regional</h3>
-                    <p style="color:var(--text-muted)">Operación en Bogotá, Cali y costa atlántica para clientes inversionistas.</p>
                 </div>
             </div>
             <div class="timeline-item">
