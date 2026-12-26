@@ -34,6 +34,7 @@ if (function_exists('cargarFavoritosGlobales')) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="google-site-verification" content="RVLbAamk1wJTzk5faJmBoClf9SoY9AVPrlQ3YH7ZXwE">
     <meta name="description" content="<?= e($pageDescription) ?>">
     <title><?= e(str_starts_with($pageTitle, SITE_NAME) ? $pageTitle : $pageTitle . ' — ' . SITE_NAME) ?></title>
 <?php if (http_response_code() === 404): ?>
