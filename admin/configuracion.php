@@ -12,7 +12,7 @@ $cfg = siteConfigValores();
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && adminVerifyCsrf()) {
     $result = adminGuardarSiteConfig($conn, $_POST);
     if ($result['ok']) {
-        $mensaje = 'Correo y WhatsApp actualizados. Los cambios ya se ven en la web pública.';
+        $mensaje = 'Configuración guardada. Los cambios ya se ven en la web pública.';
         $cfg = siteConfigValores();
     } else {
         $error = $result['error'] ?? 'No se pudo guardar.';
@@ -21,6 +21,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && adminVerifyCsrf()) {
             'contact_whatsapp' => preg_replace('/\D+/', '', (string) ($_POST['contact_whatsapp'] ?? '')),
             'contact_phone_display' => trim($_POST['contact_phone_display'] ?? ''),
         ];
+        foreach (SITE_REDES as $clave => $red) {
+            $cfg[$clave] = is_string($_POST[$clave] ?? null) ? trim($_POST[$clave]) : '';
+        }
     }
 }
 
@@ -30,7 +33,7 @@ require __DIR__ . '/includes/layout-header.php';
 <div class="admin-page-head">
     <div>
         <h1>Configuración del sitio</h1>
-        <p>Correo y WhatsApp que aparecen en el pie de página, contacto, botón flotante y fichas de propiedad</p>
+        <p>Correo, WhatsApp y redes sociales que se ven en la web pública</p>
     </div>
 </div>
 
@@ -60,6 +63,15 @@ require __DIR__ . '/includes/layout-header.php';
                    value="<?= e($cfg['contact_phone_display']) ?>" placeholder="+57 300 123 4567">
             <p class="admin-hint">Texto que ve el usuario. Si lo dejas vacío, se genera desde el número de WhatsApp.</p>
         </div>
+        <h2 class="admin-card__title" style="margin-top:1.5rem">Redes sociales</h2>
+        <p class="admin-hint">Pega el enlace de tu perfil o escribe tu @usuario. Si lo dejas vacío, esa red no aparece en la web.</p>
+        <?php foreach (SITE_REDES as $clave => [$nombre, , $base]): ?>
+        <div class="form-field">
+            <label for="<?= e($clave) ?>"><?= e($nombre) ?></label>
+            <input type="text" id="<?= e($clave) ?>" name="<?= e($clave) ?>" maxlength="500" autocomplete="off"
+                   value="<?= e($cfg[$clave] ?? '') ?>" placeholder="<?= e($base) ?>propiedadesjv">
+        </div>
+        <?php endforeach; ?>
         <div class="form-actions" style="margin-top:1rem">
             <button type="submit" class="btn btn--gold">Guardar configuración</button>
         </div>
@@ -72,6 +84,9 @@ require __DIR__ . '/includes/layout-header.php';
         <li>Email: <a href="mailto:<?= e(siteEmail()) ?>"><?= e(siteEmail()) ?></a></li>
         <li>Teléfono: <?= e(sitePhone()) ?></li>
         <li>WhatsApp: <a href="<?= e(whatsappLink(null)) ?>" target="_blank" rel="noopener">Abrir chat</a></li>
+        <?php foreach (siteRedes() as $nombre => $url): ?>
+        <li><?= e($nombre) ?>: <a href="<?= e($url) ?>" target="_blank" rel="noopener"><?= e($url) ?></a></li>
+        <?php endforeach; ?>
     </ul>
 </div>
 

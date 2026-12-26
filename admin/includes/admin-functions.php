@@ -77,8 +77,21 @@ function adminGuardarSiteConfig(mysqli $conn, array $data): array
         'contact_whatsapp' => $whatsapp,
         'contact_phone_display' => $display !== '' ? $display : telefonoDisplayDesdeRaw($whatsapp),
     ];
+    foreach (SITE_REDES as $clave => [$nombre]) {
+        $url = siteRedNormalizar($clave, is_string($data[$clave] ?? null) ? $data[$clave] : '');
+        if ($url === null) {
+            return ['ok' => false, 'error' => 'El enlace de ' . $nombre . ' no es válido. Pega la dirección completa de tu perfil.'];
+        }
+        $pares[$clave] = $url;
+    }
 
     try {
+        $conn->query(
+            'CREATE TABLE IF NOT EXISTS site_config (
+                clave VARCHAR(50) NOT NULL PRIMARY KEY,
+                valor VARCHAR(255) DEFAULT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4'
+        );
         $stmt = $conn->prepare(
             'INSERT INTO site_config (clave, valor) VALUES (?, ?)
              ON DUPLICATE KEY UPDATE valor = VALUES(valor)'
@@ -88,12 +101,12 @@ function adminGuardarSiteConfig(mysqli $conn, array $data): array
             if (!$stmt->execute()) {
                 $stmt->close();
 
-                return ['ok' => false, 'error' => 'No se pudo guardar. Ejecuta database/ejecutar_site_config.php'];
+                return ['ok' => false, 'error' => 'No se pudo guardar. Inténtalo de nuevo.'];
             }
         }
         $stmt->close();
     } catch (Throwable $e) {
-        return ['ok' => false, 'error' => 'Tabla site_config no existe. Ejecuta database/ejecutar_site_config.php'];
+        return ['ok' => false, 'error' => 'No se pudo guardar. Inténtalo de nuevo.'];
     }
 
     unset($GLOBALS['site_config_loaded']);

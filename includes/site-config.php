@@ -2,6 +2,61 @@
 
 declare(strict_types=1);
 
+/** Redes que se editan en el panel: clave => [nombre, dominios válidos, inicio del enlace para un @usuario]. */
+const SITE_REDES = [
+    'social_facebook' => ['Facebook', ['facebook.com', 'fb.com', 'fb.me'], 'https://www.facebook.com/'],
+    'social_instagram' => ['Instagram', ['instagram.com'], 'https://www.instagram.com/'],
+    'social_tiktok' => ['TikTok', ['tiktok.com'], 'https://www.tiktok.com/@'],
+];
+
+/** Redes con enlace guardado. @return array<string,string> nombre => enlace */
+function siteRedes(): array
+{
+    $redes = [];
+    foreach (SITE_REDES as $clave => [$nombre]) {
+        if (siteConfigObtener($clave) !== '') {
+            $redes[$nombre] = siteConfigObtener($clave);
+        }
+    }
+
+    return $redes;
+}
+
+/** Convierte un enlace o @usuario en un enlace https de esa red. '' si está vacío, null si no es válido. */
+function siteRedNormalizar(string $clave, string $texto): ?string
+{
+    [, $dominios, $base] = SITE_REDES[$clave];
+    $texto = trim($texto);
+    if ($texto === '') {
+        return '';
+    }
+    if (preg_match('/^@?([A-Za-z0-9._-]{2,60})$/', $texto, $m) && !in_array(strtolower($m[1]), $dominios, true)) {
+        return $base . $m[1];
+    }
+
+    $partes = parse_url(preg_match('~^https?://~i', $texto) ? $texto : 'https://' . $texto);
+    $host = strtolower((string) ($partes['host'] ?? ''));
+    $ruta = (string) ($partes['path'] ?? '');
+    $valido = array_filter($dominios, static fn (string $d): bool => $host === $d || str_ends_with($host, '.' . $d));
+    if (!$valido || isset($partes['user']) || !preg_match('~^/[^\s"<>\\\\]{2,}$~u', $ruta)) {
+        return null;
+    }
+
+    // Se descarta el rastreo (?igsh=…), salvo el id de las páginas de Facebook sin nombre propio.
+    parse_str((string) ($partes['query'] ?? ''), $query);
+    $id = is_string($query['id'] ?? null) && ctype_digit($query['id']) ? $query['id'] : '';
+    if ($ruta === '/profile.php') {
+        if ($id === '') {
+            return null;
+        }
+        $ruta .= '?id=' . $id;
+    }
+
+    $url = 'https://' . $host . $ruta;
+
+    return strlen($url) <= 250 ? $url : null;
+}
+
 /** Carga configuración de contacto desde BD (fallback: config/app.php). */
 function siteConfigCargar(mysqli $conn): void
 {
@@ -13,7 +68,7 @@ function siteConfigCargar(mysqli $conn): void
         'contact_email' => defined('SITE_EMAIL') ? SITE_EMAIL : '',
         'contact_whatsapp' => defined('SITE_PHONE_RAW') ? SITE_PHONE_RAW : '',
         'contact_phone_display' => defined('SITE_PHONE') ? SITE_PHONE : '',
-    ];
+    ] + array_fill_keys(array_keys(SITE_REDES), '');
 
     $config = $defaults;
 
@@ -85,12 +140,12 @@ function sitePhone(): string
     return defined('SITE_PHONE') ? SITE_PHONE : '';
 }
 
-/** @return array{contact_email:string,contact_whatsapp:string,contact_phone_display:string} */
+/** @return array<string,string> */
 function siteConfigValores(): array
 {
     return [
         'contact_email' => siteEmail(),
         'contact_whatsapp' => sitePhoneRaw(),
         'contact_phone_display' => sitePhone(),
-    ];
+    ] + array_map('siteConfigObtener', array_combine(array_keys(SITE_REDES), array_keys(SITE_REDES)));
 }

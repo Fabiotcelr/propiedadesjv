@@ -8,7 +8,7 @@
                     <span class="logo__text"><?= e(SITE_NAME) ?></span>
                 </a>
                 <p>Inmobiliaria independiente en <?= e(SITE_CITY) ?>. Asesoría honesta para comprar, vender o arrendar con criterio.</p>
-                <?php if ($redes = array_filter(SITE_REDES)): ?>
+                <?php if ($redes = siteRedes()): ?>
                 <p class="footer-social">
                     <?php foreach ($redes as $red => $url): ?>
                         <a href="<?= e($url) ?>" target="_blank" rel="noopener"><?= e($red) ?></a>
