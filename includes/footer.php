@@ -54,7 +54,7 @@
 
     <script src="<?= ASSETS ?>/js/main.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/js/main.js') ?>" defer></script>
     <?php if (!empty($GLOBALS['propiedad_galeria'])): ?>
-    <script src="<?= ASSETS ?>/js/propiedad-galeria.js" defer></script>
+    <script src="<?= ASSETS ?>/js/propiedad-galeria.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/js/propiedad-galeria.js') ?>" defer></script>
     <?php endif; ?>
     <?php if (!empty($GLOBALS['propiedad_codigo_copy'])): ?>
     <script src="<?= ASSETS ?>/js/admin-codigo-copy.js" defer></script>

@@ -98,7 +98,9 @@ require __DIR__ . '/includes/header.php';
 <section class="hero-home">
     <div class="hero-home__media" aria-hidden="true">
         <img
-            src="<?= e($heroImagen) ?>"
+            src="<?= e(fotoLigera($heroImagen, 1600)) ?>"
+            srcset="<?= e(fotoSrcset($heroImagen, [800, 1200, 1600])) ?>"
+            sizes="100vw"
             alt=""
             width="1920"
             height="1080"

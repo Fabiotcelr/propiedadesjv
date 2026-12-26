@@ -116,7 +116,11 @@ require __DIR__ . '/includes/header.php';
                                     <?php foreach ($galeriaFotos as $i => $src): ?>
                                         <div class="prop-gallery__slide">
                                             <img
-                                                src="<?= e($src) ?>"
+                                                src="<?= e(fotoLigera($src, 1200)) ?>"
+                                                srcset="<?= e(fotoSrcset($src, [480, 800, 1200])) ?>"
+                                                sizes="(max-width: 900px) 65vw, 760px"
+                                                <?= $i === 0 ? 'fetchpriority="high"' : 'decoding="async"' ?>
+
                                                 alt="<?= e($p['titulo']) ?> — foto <?= $i + 1 ?>"
                                                 loading="<?= $i === 0 ? 'eager' : 'lazy' ?>"
                                                 draggable="false"
@@ -143,7 +147,7 @@ require __DIR__ . '/includes/header.php';
                             <div class="prop-gallery__thumbs" id="prop-gallery-thumbs">
                                 <?php foreach ($galeriaFotos as $i => $src): ?>
                                     <button type="button" class="prop-gallery__thumb<?= $i === 0 ? ' is-active' : '' ?>" data-index="<?= (int) $i ?>" aria-label="Ver foto <?= $i + 1 ?>">
-                                        <img src="<?= e($src) ?>" alt="" loading="lazy" draggable="false">
+                                        <img src="<?= e(fotoLigera($src, 240)) ?>" alt="" width="72" height="54" loading="lazy" draggable="false">
                                     </button>
                                 <?php endforeach; ?>
                             </div>
@@ -284,7 +288,7 @@ require __DIR__ . '/includes/header.php';
                     <div class="prop-lightbox__track" id="prop-lightbox-track">
                         <?php foreach ($galeriaFotos as $i => $src): ?>
                             <div class="prop-lightbox__slide">
-                                <img src="<?= e($src) ?>" alt="<?= e($p['titulo']) ?> — foto <?= $i + 1 ?>" draggable="false">
+                                <img data-src="<?= e(fotoLigera($src, 1600)) ?>" alt="<?= e($p['titulo']) ?> — foto <?= $i + 1 ?>" draggable="false">
                             </div>
                         <?php endforeach; ?>
                     </div>

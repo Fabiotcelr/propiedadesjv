@@ -129,6 +129,22 @@
 
         setDots();
         setThumbs();
+        cargarAmpliadas();
+    }
+
+    // Las fotos grandes solo se descargan al ampliar: la actual y sus vecinas.
+    function cargarAmpliadas() {
+        if (!lightbox || lightbox.hidden || !lbTrack) {
+            return;
+        }
+        var fotos = lbTrack.querySelectorAll('img');
+        [index, clampIndex(index + 1), clampIndex(index - 1)].forEach(function (n) {
+            var foto = fotos[n];
+            if (foto && foto.getAttribute('data-src')) {
+                foto.src = foto.getAttribute('data-src');
+                foto.removeAttribute('data-src');
+            }
+        });
     }
 
     function goTo(i) {

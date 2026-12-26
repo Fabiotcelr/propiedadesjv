@@ -687,6 +687,8 @@ function ciudadesDisponibles(mysqli $conn): array
     return $ciudades;
 }
 
+require_once __DIR__ . '/fotos.php';
+
 function imagenPropiedad(?string $foto): string
 {
     if ($foto === null || $foto === '') {

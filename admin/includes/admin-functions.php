@@ -325,7 +325,12 @@ function adminEliminarDirectorio(string $dir): void
             continue;
         }
         $path = $dir . DIRECTORY_SEPARATOR . $item;
-        is_dir($path) ? adminEliminarDirectorio($path) : @unlink($path);
+        if (is_dir($path)) {
+            adminEliminarDirectorio($path);
+        } else {
+            @unlink($path);
+            fotoBorrarMinis($path);
+        }
     }
     @rmdir($dir);
 }
@@ -761,6 +766,7 @@ function adminEliminarImagen(mysqli $conn, int $imagenId, int $propiedadId): boo
     $path = dirname(__DIR__, 2) . '/' . $img['ruta'];
     if (is_file($path)) {
         @unlink($path);
+        fotoBorrarMinis($path);
     }
 
     $stmt = $conn->prepare('DELETE FROM propiedad_imagenes WHERE id = ?');
@@ -891,6 +897,7 @@ function adminEliminarBanner(mysqli $conn, int $id): bool
         $path = dirname(__DIR__, 2) . '/' . ltrim($row['imagen'], '/');
         if (is_file($path)) {
             @unlink($path);
+            fotoBorrarMinis($path);
         }
     }
 

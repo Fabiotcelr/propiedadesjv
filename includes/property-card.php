@@ -16,7 +16,7 @@ $cardDestacada = false;
 ?>
 <article class="property-card">
     <a href="<?= e($detalleUrl) ?>" class="property-card__media">
-        <img src="<?= e($img) ?>" alt="<?= e($p['titulo']) ?>" loading="lazy" decoding="async" width="640" height="480">
+        <img src="<?= e(fotoLigera($img, 800)) ?>" srcset="<?= e(fotoSrcset($img, [480, 800])) ?>" sizes="(max-width: 700px) 92vw, 400px" alt="<?= e($p['titulo']) ?>" loading="lazy" decoding="async" width="640" height="480">
         <span class="badge <?= $opClass ?>"><?= e(etiquetaOperacion($p['tipo'])) ?></span>
         <?php if ($esDestacada): ?>
             <span class="badge badge--featured">Destacado</span>
