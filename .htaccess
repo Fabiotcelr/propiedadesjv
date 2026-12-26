@@ -15,6 +15,14 @@
 # Carpetas internas, archivos ocultos y PHP dentro de uploads: sin acceso web
 # ---------------------------------------------------------------------------
 <IfModule mod_rewrite.c>
+    # Dominio anterior: envía visitas y posicionamiento al nuevo (su panel sigue en /index.php?login=1)
+    RewriteCond %{HTTP_HOST} ^(www\.)?inmobijv\.com$ [NC]
+    RewriteRule ^propiedad\.php$ https://propiedadesjv.com/propiedades.php [R=301,L,QSD]
+    RewriteCond %{HTTP_HOST} ^(www\.)?inmobijv\.com$ [NC]
+    RewriteCond %{QUERY_STRING} !(^|&)login=1
+    RewriteCond %{REQUEST_URI} !^/(admin|assets|uploads|login\.php|logout\.php|\.well-known)(/|$)
+    RewriteRule ^(.*)$ https://propiedadesjv.com/$1 [R=301,L]
+
     RewriteRule ^sitemap\.xml$ sitemap.php [L]
     RewriteRule ^(config|includes|database|scripts|data|admin/includes)(/|$) - [F,L,NC]
     RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]

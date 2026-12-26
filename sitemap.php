@@ -3,7 +3,10 @@
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/functions.php';
 
-$urls = ['', 'propiedades.php', 'servicios.php', 'nosotros.php', 'contacto.php', 'privacidad.php'];
+$urls = ['', 'propiedades.php', 'servicios.php', 'nosotros.php', 'contacto.php', 'blog.php', 'privacidad.php'];
+foreach (array_keys(require __DIR__ . '/data/blog.php') as $slug) {
+    $urls[] = 'blog.php?a=' . $slug;
+}
 try {
     $res = $conn->query('SELECT id FROM propiedades WHERE ' . activoWhere() . ' ORDER BY id DESC LIMIT 5000');
     while ($row = $res->fetch_assoc()) {

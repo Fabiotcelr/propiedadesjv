@@ -6,7 +6,7 @@ require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/data/colombia.php';
 
-$pageTitle = 'Propiedades';
+$pageTitle = 'Propiedades en venta y arriendo en Medellín y Antioquia';
 $navActive = 'propiedades';
 $bodyClass = 'page-inner page-no-hero';
 $pageDescription = 'Explora casas, apartamentos y locales en venta y arriendo. Filtros por ciudad, categoría y precio.';

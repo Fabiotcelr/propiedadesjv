@@ -16,6 +16,7 @@
                     <li><a href="propiedades.php">Propiedades</a></li>
                     <li><a href="servicios.php">Servicios</a></li>
                     <li><a href="nosotros.php">Nosotros</a></li>
+                    <li><a href="blog.php">Blog</a></li>
                     <li><a href="contacto.php">Contacto</a></li>
                 </ul>
             </div>

@@ -7,10 +7,10 @@ require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/web-session.php';
 require_once __DIR__ . '/data/colombia.php';
 
-$pageTitle = 'Inicio';
+$pageTitle = 'Casas y apartamentos en venta y arriendo en Medellín';
 $navActive = '';
 $bodyClass = 'page-home';
-$pageDescription = 'Compra, vende o arrienda con Propiedades JV. Casas, apartamentos y locales en las mejores zonas de Colombia.';
+$pageDescription = 'Compra, vende o arrienda con Propiedades JV. Casas, apartamentos, fincas y locales en Medellín, el Valle de Aburrá y Antioquia.';
 
 $destacadas = [];
 $enVenta = [];
@@ -309,4 +309,18 @@ $valuesWhite = $hayArriendo ? ($destacadas === []) : ($destacadas !== []);
     </div>
 </section>
 
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php $datosNegocio = [
+    '@context' => 'https://schema.org',
+    '@type' => 'RealEstateAgent',
+    'name' => SITE_NAME,
+    'url' => SITE_URL . '/',
+    'logo' => SITE_URL . '/assets/img/apple-touch-icon.png',
+    'image' => SITE_URL . '/assets/img/apple-touch-icon.png',
+    'telephone' => '+' . sitePhoneRaw(),
+    'email' => siteEmail(),
+    'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Medellín', 'addressRegion' => 'Antioquia', 'addressCountry' => 'CO'],
+    'areaServed' => 'Medellín y Valle de Aburrá',
+    'openingHours' => 'Mo-Fr 08:00-17:00',
+];
+echo '<script type="application/ld+json">' . json_encode($datosNegocio, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . '</script>';
+require __DIR__ . '/includes/footer.php'; ?>

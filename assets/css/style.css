@@ -1390,6 +1390,16 @@ body.page-inner .site-header .nav-toggle span {
 
 .modal-check a, .footer-bottom a { text-decoration: underline; }
 
+.blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 1.5rem; }
+.blog-card__title { font-size: 1.1rem; line-height: 1.35; margin: 0.5rem 0; }
+.blog-card__title a:hover { color: var(--gold-dark); }
+.legal ol { list-style: decimal; padding-left: 1.25rem; margin: 0.5rem 0; }
+.legal p { margin: 0.6rem 0; }
+.legal a.btn { text-decoration: none; }
+.tabla-scroll { overflow-x: auto; margin: 1rem 0; }
+.legal table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.legal th, .legal td { padding: 0.6rem; border-bottom: 1px solid rgba(27, 43, 75, 0.15); text-align: left; }
+
 .legal { max-width: 780px; }
 .legal h2 { font-size: 1.15rem; margin: 2rem 0 0.6rem; }
 .legal p, .legal li { color: var(--text-muted); line-height: 1.65; }

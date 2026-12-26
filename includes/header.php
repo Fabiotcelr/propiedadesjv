@@ -67,6 +67,7 @@ if (function_exists('cargarFavoritosGlobales')) {
                 <a href="propiedades.php" class="<?= $navActive === 'propiedades' ? 'is-active' : '' ?>">Propiedades</a>
                 <a href="servicios.php" class="<?= $navActive === 'servicios' ? 'is-active' : '' ?>">Servicios</a>
                 <a href="nosotros.php" class="<?= $navActive === 'nosotros' ? 'is-active' : '' ?>">Nosotros</a>
+                <a href="blog.php" class="<?= $navActive === 'blog' ? 'is-active' : '' ?>">Blog</a>
                 <a href="contacto.php" class="<?= $navActive === 'contacto' ? 'is-active' : '' ?>">Contacto</a>
                 <?php if ($usuarioWeb): ?>
                     <?php if (usuarioWebPuedePanel()): ?>
