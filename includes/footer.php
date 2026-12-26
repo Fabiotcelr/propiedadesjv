@@ -22,8 +22,9 @@
                 <h4 class="footer-title">Contacto</h4>
                 <ul class="footer-links">
                     <li><a href="mailto:<?= e(siteEmail()) ?>"><?= e(siteEmail()) ?></a></li>
-                    <li><a href="tel:<?= e(sitePhoneRaw()) ?>"><?= e(sitePhone()) ?></a></li>
+                    <li><a href="tel:+<?= e(sitePhoneRaw()) ?>"><?= e(sitePhone()) ?></a></li>
                     <li><?= e(SITE_ADDRESS) ?></li>
+                    <li><?= e(SITE_HOURS) ?><br><?= e(SITE_HOURS_CLOSED) ?></li>
                 </ul>
             </div>
         </div>

@@ -8,7 +8,7 @@ require_once __DIR__ . '/includes/functions.php';
 $pageTitle = 'Contacto';
 $navActive = 'contacto';
 $bodyClass = 'page-inner page-no-hero';
-$pageDescription = 'Escríbenos o agenda una cita. hola@inmobijv.com · WhatsApp disponible.';
+$pageDescription = 'Escríbenos o agenda una cita. javape1610@hotmail.com · WhatsApp disponible.';
 
 $enviado = false;
 $error = null;
@@ -65,7 +65,7 @@ require __DIR__ . '/includes/header.php';
             </div>
             <div class="contact-info__item">
                 <h3>Horario</h3>
-                <p>Lun – Vie · 9:00 – 18:00<br>Sáb · Con cita previa</p>
+                <p><?= e(SITE_HOURS) ?><br><?= e(SITE_HOURS_CLOSED) ?></p>
             </div>
             <a href="<?= e(whatsappLink(null, 'Hola, quiero agendar una cita con Inmobiliaria JV.')) ?>" class="btn btn--wa" target="_blank" rel="noopener" style="width:auto;margin-top:1rem">Abrir WhatsApp</a>
         </div>

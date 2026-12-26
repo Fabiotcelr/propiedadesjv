@@ -3,6 +3,7 @@ $pageTitle = 'Servicios';
 $navActive = 'servicios';
 $bodyClass = 'page-inner page-no-hero';
 $pageDescription = 'Compra, venta, arriendo, asesoría, avalúos e inversión inmobiliaria en Medellín y Colombia.';
+require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/functions.php';
 require __DIR__ . '/includes/header.php';
 

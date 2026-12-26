@@ -2,13 +2,15 @@
 
 /** Configuración global — Inmobiliaria JV (inmobijv.com) */
 
-define('SITE_NAME', 'Inmobiliaria JV');
+define('SITE_NAME', 'InmobiliariaJV');
 define('SITE_TAGLINE', 'Tu propiedad ideal en Colombia');
 define('SITE_CITY', 'Medellín');
-define('SITE_EMAIL', 'hola@inmobijv.com');
-define('SITE_PHONE', '+57 300 000 0000');
-define('SITE_PHONE_RAW', '573000000000'); // WhatsApp sin + ni espacios — actualizar número real
+define('SITE_EMAIL', 'javape1610@hotmail.com');
+define('SITE_PHONE', '+57 3113374321');
+define('SITE_PHONE_RAW', '573113374321'); // WhatsApp sin + ni espacios
 define('SITE_ADDRESS', 'Medellín, Antioquia, Colombia');
+define('SITE_HOURS', 'Lunes a viernes: 8:00 a.m. – 5:00 p.m.');
+define('SITE_HOURS_CLOSED', 'Sábado y domingo: sin atención');
 
 define('PROPS_PER_PAGE', 9);
 define('PROPS_PER_PAGE_MOBILE', 6);
