@@ -44,7 +44,7 @@
     <?php require __DIR__ . '/login-modal.php'; ?>
     <?php require __DIR__ . '/ficha-contact-modal.php'; ?>
 
-    <script src="<?= ASSETS ?>/js/main.js" defer></script>
+    <script src="<?= ASSETS ?>/js/main.js?v=<?= (int) @filemtime(__DIR__ . '/../assets/js/main.js') ?>" defer></script>
     <?php if (!empty($GLOBALS['propiedad_galeria'])): ?>
     <script src="<?= ASSETS ?>/js/propiedad-galeria.js" defer></script>
     <?php endif; ?>

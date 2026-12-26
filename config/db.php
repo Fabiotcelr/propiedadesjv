@@ -44,4 +44,5 @@ $conn->set_charset('utf8mb4');
 
 require_once __DIR__ . '/app.php';
 require_once __DIR__ . '/../includes/site-config.php';
+require_once __DIR__ . '/../includes/notificaciones.php';
 siteConfigCargar($conn);

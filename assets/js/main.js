@@ -8,6 +8,19 @@
     var navToggle = document.getElementById('nav-toggle');
     var siteNav = document.getElementById('site-nav');
 
+    /* Tras enviar un formulario: ofrecer seguir la conversación por WhatsApp */
+    function agregarSeguimiento(contenedor, url) {
+        if (!contenedor || !url) return;
+        var link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.className = 'btn btn--wa btn--seguimiento';
+        link.textContent = 'Continuar por WhatsApp';
+        contenedor.appendChild(document.createElement('br'));
+        contenedor.appendChild(link);
+    }
+
     /* Header scroll — inicio: transparente → navy */
     function onScroll() {
         if (!header || !document.body.classList.contains('page-home')) return;
@@ -132,6 +145,7 @@
                             msgEl.className = 'modal-contact__msg ' + (data.ok ? 'is-ok' : 'is-err');
                         }
                         if (data.ok) {
+                            agregarSeguimiento(msgEl, data.whatsapp);
                             form.querySelectorAll('input:not([type=hidden]), select').forEach(function (el) {
                                 if (el.type !== 'checkbox') el.disabled = true;
                             });
@@ -244,6 +258,7 @@
                             fichaMsg.className = 'modal-contact__msg ' + (data.ok ? 'is-ok' : 'is-err');
                         }
                         if (data.ok) {
+                            agregarSeguimiento(fichaMsg, data.whatsapp);
                             fichaForm.querySelectorAll('input:not([type=hidden])').forEach(function (el) {
                                 el.disabled = true;
                             });

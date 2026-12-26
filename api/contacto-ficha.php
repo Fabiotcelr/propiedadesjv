@@ -58,5 +58,6 @@ echo json_encode([
     'ok' => true,
     'mensaje' => $mensaje,
     'tipo_accion' => $tipoAccion,
-    'tel' => sitePhoneRaw(),
+    'tel' => '+' . sitePhoneRaw(),
+    'whatsapp' => whatsappSeguimiento($nombre, (string) $p['titulo']),
 ]);

@@ -69,4 +69,4 @@ if (!$ok) {
     exit;
 }
 
-echo json_encode(['ok' => true, 'mensaje' => '¡Gracias! Te contactaremos muy pronto.']);
+echo json_encode(['ok' => true, 'mensaje' => '¡Gracias! Te contactaremos muy pronto.', 'whatsapp' => whatsappSeguimiento($nombre, $tituloModal)]);

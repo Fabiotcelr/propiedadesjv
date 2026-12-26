@@ -77,6 +77,7 @@ require __DIR__ . '/includes/header.php';
                 <div class="alert alert--success">
                     Gracias, <?= e($nombre) ?>. Recibimos tu mensaje y te responderemos pronto.
                 </div>
+                <?php renderBotonSeguimiento($nombre); ?>
             <?php else: ?>
                 <?php if ($error): ?>
                     <div class="alert alert--error"><?= e($error) ?></div>

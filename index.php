@@ -274,6 +274,7 @@ $valuesWhite = $hayArriendo ? ($destacadas === []) : ($destacadas !== []);
             <div class="home-cta__form">
                 <?php if ($contactoOk): ?>
                     <div class="alert alert--success">Gracias. Recibimos tus datos y te contactaremos pronto.</div>
+                    <?php renderBotonSeguimiento(); ?>
                 <?php else: ?>
                     <?php if ($contactoError): ?>
                         <div class="alert alert--error"><?= e($contactoError) ?></div>

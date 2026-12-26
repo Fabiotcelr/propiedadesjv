@@ -1193,6 +1193,9 @@ function guardarConsultaPropiedad(mysqli $conn, array $data): bool
         );
         $ok = $stmt->execute();
         $stmt->close();
+        if ($ok) {
+            notificarNuevaConsulta($conn, $data);
+        }
         return $ok;
     } catch (Throwable $e) {
         return false;
@@ -1274,6 +1277,9 @@ function guardarContacto(mysqli $conn, array $data): bool
         );
         $ok = $stmt->execute();
         $stmt->close();
+        if ($ok) {
+            notificarNuevaConsulta($conn, ['tipo_accion' => $tipoAccion] + $data);
+        }
         return $ok;
     } catch (Throwable $e) {
         try {
@@ -1293,6 +1299,9 @@ function guardarContacto(mysqli $conn, array $data): bool
             );
             $ok = $stmt->execute();
             $stmt->close();
+            if ($ok) {
+                notificarNuevaConsulta($conn, ['tipo_accion' => $tipoAccion] + $data);
+            }
             return $ok;
         } catch (Throwable $e2) {
             return false;
