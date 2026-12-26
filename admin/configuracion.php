@@ -66,7 +66,7 @@ require __DIR__ . '/includes/layout-header.php';
         <h2 class="admin-card__title" style="margin-top:1.5rem">Redes sociales</h2>
         <p class="admin-hint">Pega el enlace de tu perfil o escribe tu @usuario. Si lo dejas vacío, esa red no aparece en la web.</p>
         <?php foreach (SITE_REDES as $clave => [$nombre, , $base]): ?>
-        <div class="form-field">
+        <div class="form-field" style="margin-top:0.9rem">
             <label for="<?= e($clave) ?>"><?= e($nombre) ?></label>
             <input type="text" id="<?= e($clave) ?>" name="<?= e($clave) ?>" maxlength="500" autocomplete="off"
                    value="<?= e($cfg[$clave] ?? '') ?>" placeholder="<?= e($base) ?>propiedadesjv">
@@ -85,7 +85,7 @@ require __DIR__ . '/includes/layout-header.php';
         <li>Teléfono: <?= e(sitePhone()) ?></li>
         <li>WhatsApp: <a href="<?= e(whatsappLink(null)) ?>" target="_blank" rel="noopener">Abrir chat</a></li>
         <?php foreach (siteRedes() as $nombre => $url): ?>
-        <li><?= e($nombre) ?>: <a href="<?= e($url) ?>" target="_blank" rel="noopener"><?= e($url) ?></a></li>
+        <li style="overflow-wrap:anywhere"><?= e($nombre) ?>: <a href="<?= e($url) ?>" target="_blank" rel="noopener"><?= e($url) ?></a></li>
         <?php endforeach; ?>
     </ul>
 </div>
