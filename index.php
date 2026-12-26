@@ -323,6 +323,9 @@ $valuesWhite = $hayArriendo ? ($destacadas === []) : ($destacadas !== []);
     'areaServed' => 'Medellín y Valle de Aburrá',
     'openingHours' => 'Mo-Fr 08:00-17:00',
 ];
+if ($redes = array_values(array_filter(SITE_REDES))) {
+    $datosNegocio['sameAs'] = $redes;
+}
 $datosSitio = ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => SITE_NAME, 'alternateName' => 'Propiedades JV Medellín', 'url' => SITE_URL . '/'];
 echo '<script type="application/ld+json">' . json_encode([$datosNegocio, $datosSitio], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . '</script>';
 require __DIR__ . '/includes/footer.php'; ?>

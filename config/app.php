@@ -14,6 +14,13 @@ define('SITE_ADDRESS', 'Medellín, Antioquia, Colombia');
 define('SITE_HOURS', 'Lunes a viernes: 8:00 a.m. – 5:00 p.m.');
 define('SITE_HOURS_CLOSED', 'Sábado y domingo: sin atención');
 
+// Redes sociales: pega el enlace completo del perfil. Las que estén vacías no se muestran.
+define('SITE_REDES', [
+    'Facebook' => '',
+    'Instagram' => '',
+    'TikTok' => '',
+]);
+
 define('PROPS_PER_PAGE', 9);
 define('PROPS_PER_PAGE_MOBILE', 6);
 define('PROPS_FEATURED', 6);
