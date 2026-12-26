@@ -35,7 +35,7 @@ if (function_exists('cargarFavoritosGlobales')) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="<?= e($pageDescription) ?>">
-    <title><?= e($pageTitle) ?> — <?= e(SITE_NAME) ?></title>
+    <title><?= e(str_starts_with($pageTitle, SITE_NAME) ? $pageTitle : $pageTitle . ' — ' . SITE_NAME) ?></title>
 <?php if (http_response_code() === 404): ?>
     <meta name="robots" content="noindex">
 <?php else: ?>

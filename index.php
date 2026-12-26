@@ -7,10 +7,10 @@ require_once __DIR__ . '/includes/functions.php';
 require_once __DIR__ . '/includes/web-session.php';
 require_once __DIR__ . '/data/colombia.php';
 
-$pageTitle = 'Casas y apartamentos en venta y arriendo en Medellín';
+$pageTitle = 'Propiedades JV Medellín | Inmobiliaria: venta y arriendo';
 $navActive = '';
 $bodyClass = 'page-home';
-$pageDescription = 'Compra, vende o arrienda con Propiedades JV. Casas, apartamentos, fincas y locales en Medellín, el Valle de Aburrá y Antioquia.';
+$pageDescription = 'Propiedades JV, inmobiliaria en Medellín. Compra, vende o arrienda casas, apartamentos, fincas y locales en el Valle de Aburrá y Antioquia.';
 
 $destacadas = [];
 $enVenta = [];
@@ -111,7 +111,7 @@ require __DIR__ . '/includes/header.php';
             <p class="hero-home__eyebrow">Medellín · Colombia</p>
             <h1>Tu propiedad ideal <span class="hero-home__accent">en Colombia</span></h1>
             <p class="hero-home__sub">
-                Compra, vende o arrienda con asesoría personalizada. Casas, apartamentos y locales en las mejores zonas del país.
+                Propiedades JV, tu inmobiliaria en Medellín. Compra, vende o arrienda con asesoría personalizada. Casas, apartamentos y locales en las mejores zonas del país.
             </p>
             <div class="btn-group hero-home__actions">
                 <a href="propiedades.php" class="btn btn--gold">Ver propiedades</a>
@@ -313,6 +313,7 @@ $valuesWhite = $hayArriendo ? ($destacadas === []) : ($destacadas !== []);
     '@context' => 'https://schema.org',
     '@type' => 'RealEstateAgent',
     'name' => SITE_NAME,
+    'alternateName' => ['Propiedades JV Medellín', 'Inmobiliaria JV'],
     'url' => SITE_URL . '/',
     'logo' => SITE_URL . '/assets/img/apple-touch-icon.png',
     'image' => SITE_URL . '/assets/img/apple-touch-icon.png',
@@ -322,5 +323,6 @@ $valuesWhite = $hayArriendo ? ($destacadas === []) : ($destacadas !== []);
     'areaServed' => 'Medellín y Valle de Aburrá',
     'openingHours' => 'Mo-Fr 08:00-17:00',
 ];
-echo '<script type="application/ld+json">' . json_encode($datosNegocio, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . '</script>';
+$datosSitio = ['@context' => 'https://schema.org', '@type' => 'WebSite', 'name' => SITE_NAME, 'alternateName' => 'Propiedades JV Medellín', 'url' => SITE_URL . '/'];
+echo '<script type="application/ld+json">' . json_encode([$datosNegocio, $datosSitio], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) . '</script>';
 require __DIR__ . '/includes/footer.php'; ?>

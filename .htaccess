@@ -15,6 +15,10 @@
 # Carpetas internas, archivos ocultos y PHP dentro de uploads: sin acceso web
 # ---------------------------------------------------------------------------
 <IfModule mod_rewrite.c>
+    # Una sola versión del sitio: www -> sin www
+    RewriteCond %{HTTP_HOST} ^www\.propiedadesjv\.com$ [NC]
+    RewriteRule ^(.*)$ https://propiedadesjv.com/$1 [R=301,L]
+
     # Dominio anterior: envía visitas y posicionamiento al nuevo (su panel sigue en /index.php?login=1)
     RewriteCond %{HTTP_HOST} ^(www\.)?inmobijv\.com$ [NC]
     RewriteRule ^propiedad\.php$ https://propiedadesjv.com/propiedades.php [R=301,L,QSD]
