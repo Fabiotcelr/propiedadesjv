@@ -1388,6 +1388,16 @@ body.page-inner .site-header .nav-toggle span {
     cursor: pointer;
 }
 
+.modal-check a, .footer-bottom a { text-decoration: underline; }
+
+.legal { max-width: 780px; }
+.legal h2 { font-size: 1.15rem; margin: 2rem 0 0.6rem; }
+.legal p, .legal li { color: var(--text-muted); line-height: 1.65; }
+.legal ul { list-style: disc; padding-left: 1.25rem; margin: 0.5rem 0; }
+.legal li { margin-bottom: 0.35rem; }
+.legal a { text-decoration: underline; }
+.legal .legal__fecha { font-size: 0.85rem; margin-top: 0.5rem; }
+
 .modal-check input { margin-top: 0.15rem; flex-shrink: 0; }
 
 .btn--contact {

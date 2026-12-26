@@ -39,6 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['home_contacto'])) {
         $contactoError = 'Indica tu nombre para agendar la cita.';
     } elseif (!telefonoPostEsValido()) {
         $contactoError = 'Indica tu teléfono y el código de área.';
+    } elseif (!politicaAceptada()) {
+        $contactoError = 'Debes autorizar el tratamiento de tus datos para continuar.';
     } elseif ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $contactoError = 'Revisa el correo electrónico.';
     } else {
@@ -298,6 +300,7 @@ $valuesWhite = $hayArriendo ? ($destacadas === []) : ($destacadas !== []);
                             <label for="home-mensaje">¿Qué buscas?</label>
                             <textarea id="home-mensaje" name="mensaje" rows="3" placeholder="Cuéntanos en pocas líneas…"><?= e($_POST['mensaje'] ?? '') ?></textarea>
                         </div>
+                        <?php renderAceptaPolitica('home-politica'); ?>
                         <button type="submit" class="btn btn--gold" style="width:100%">Agendar cita</button>
                     </form>
                 <?php endif; ?>

@@ -36,7 +36,7 @@
 
             <label class="modal-check">
                 <input type="checkbox" id="modal-politica" name="acepta_politica" value="1" required>
-                <span>Acepto el tratamiento de mis datos según la política de privacidad de <?= e(SITE_NAME) ?>.</span>
+                <span>Acepto el tratamiento de mis datos según la <a href="privacidad.php" target="_blank" rel="noopener">política de privacidad</a> de <?= e(SITE_NAME) ?>.</span>
             </label>
 
             <p class="modal-contact__msg" id="modal-contact-msg" hidden></p>

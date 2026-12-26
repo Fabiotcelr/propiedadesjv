@@ -82,6 +82,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contacto_propiedad'])
         $formError = 'Completa nombre y un correo válido.';
     } elseif (!telefonoPostEsValido()) {
         $formError = 'Indica tu teléfono y el código de área.';
+    } elseif (!politicaAceptada()) {
+        $formError = 'Debes autorizar el tratamiento de tus datos para continuar.';
     } else {
         $formEnviado = guardarContacto($conn, [
             'propiedad_id' => $id,
@@ -265,6 +267,7 @@ require __DIR__ . '/includes/header.php';
                             <label for="mensaje">Mensaje</label>
                             <textarea name="mensaje" id="mensaje" placeholder="Me interesa esta propiedad…"><?= e($_POST['mensaje'] ?? '') ?></textarea>
                         </div>
+                        <?php renderAceptaPolitica('propiedad-politica'); ?>
                         <button type="submit" class="btn btn--navy" style="width:100%">Enviar consulta</button>
                     </form>
                 <?php endif; ?>

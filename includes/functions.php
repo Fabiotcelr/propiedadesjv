@@ -1163,6 +1163,35 @@ function tituloContactoModal(array $p): string
     return $cat . ' en ' . $op . ', ' . $zona . ($ciudad && $zona !== $ciudad ? ', ' . $ciudad : '');
 }
 
+/** Casilla de autorización de datos (Ley 1581 de 2012) para los formularios públicos. */
+function renderAceptaPolitica(string $id): void
+{
+    echo '<label class="modal-check" for="' . e($id) . '"><input type="checkbox" id="' . e($id) . '" name="acepta_politica" value="1" required>'
+        . '<span>Autorizo el tratamiento de mis datos según la <a href="privacidad.php" target="_blank" rel="noopener">política de privacidad</a>.</span></label>';
+}
+
+function politicaAceptada(): bool
+{
+    return ($_POST['acepta_politica'] ?? '') === '1';
+}
+
+/** Guarda la fecha de la autorización como prueba. $tabla: contactos | usuarios */
+function registrarAceptacionPolitica(mysqli $conn, string $tabla, int $id): void
+{
+    if ($id <= 0 || !in_array($tabla, ['contactos', 'usuarios'], true)) {
+        return;
+    }
+    try {
+        $res = $conn->query("SHOW COLUMNS FROM `{$tabla}` LIKE 'acepta_politica_at'");
+        if ($res && $res->num_rows === 0) {
+            $conn->query("ALTER TABLE `{$tabla}` ADD COLUMN acepta_politica_at DATETIME NULL");
+        }
+        $conn->query("UPDATE `{$tabla}` SET acepta_politica_at = NOW() WHERE id = " . $id);
+    } catch (Throwable $e) {
+        error_log('Aceptación de política: ' . $e->getMessage());
+    }
+}
+
 function guardarConsultaPropiedad(mysqli $conn, array $data): bool
 {
     foreach (['nombre' => 100, 'email' => 150, 'telefono' => 30, 'mensaje' => 3000] as $campo => $max) {
@@ -1276,8 +1305,10 @@ function guardarContacto(mysqli $conn, array $data): bool
             $tipoAccion
         );
         $ok = $stmt->execute();
+        $nuevoId = (int) $conn->insert_id;
         $stmt->close();
         if ($ok) {
+            registrarAceptacionPolitica($conn, 'contactos', $nuevoId);
             notificarNuevaConsulta($conn, ['tipo_accion' => $tipoAccion] + $data);
         }
         return $ok;
@@ -1298,8 +1329,10 @@ function guardarContacto(mysqli $conn, array $data): bool
                 $data['origen']
             );
             $ok = $stmt->execute();
+            $nuevoId = (int) $conn->insert_id;
             $stmt->close();
             if ($ok) {
+                registrarAceptacionPolitica($conn, 'contactos', $nuevoId);
                 notificarNuevaConsulta($conn, ['tipo_accion' => $tipoAccion] + $data);
             }
             return $ok;

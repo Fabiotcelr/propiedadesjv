@@ -30,7 +30,7 @@
             </div>
         </div>
         <div class="container footer-bottom">
-            <p>© <?= date('Y') ?> <?= e(SITE_NAME) ?>. Todos los derechos reservados.</p>
+            <p>© <?= date('Y') ?> <?= e(SITE_NAME) ?>. Todos los derechos reservados. <a href="privacidad.php">Política de privacidad</a></p>
         </div>
     </footer>
 

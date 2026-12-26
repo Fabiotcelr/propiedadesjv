@@ -42,6 +42,8 @@ if (!$ficha) {
                 </div>
             </div>
 
+            <?php renderAceptaPolitica('ficha-politica'); ?>
+
             <p class="modal-contact__msg" id="ficha-contacto-msg" hidden></p>
 
             <button type="submit" class="btn btn--navy" id="ficha-submit" style="width:100%">Enviar</button>

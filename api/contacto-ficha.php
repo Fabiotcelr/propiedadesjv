@@ -25,6 +25,12 @@ if ($propiedadId <= 0 || $nombre === '' || !telefonoPostEsValido() || $email ===
     exit;
 }
 
+if (!politicaAceptada()) {
+    http_response_code(400);
+    echo json_encode(['ok' => false, 'error' => 'Debes autorizar el tratamiento de tus datos para continuar.']);
+    exit;
+}
+
 $p = obtenerPropiedad($conn, $propiedadId);
 if (!$p) {
     http_response_code(404);

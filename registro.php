@@ -28,6 +28,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!telefonoPostEsValido()) {
         $error = 'Indica tu teléfono y el código de área.';
+    } elseif (!politicaAceptada()) {
+        $error = 'Debes autorizar el tratamiento de tus datos para continuar.';
     } elseif ($password !== $confirmar) {
         $error = 'La contraseña y la confirmación no coinciden.';
     } elseif (!antispamFormularioValido() || antispamEsSpam($nombre)) {
@@ -38,6 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         seguridadRegistrarIntento($conn, 'registro|' . seguridadIp());
         $result = registrarUsuarioPublico($conn, $nombre, $email, $password, $telefono);
         if ($result['ok']) {
+            registrarAceptacionPolitica($conn, 'usuarios', (int) $result['id']);
             iniciarSesionUsuario([
                 'id' => (int) $result['id'],
                 'nombre' => $nombre,
@@ -88,6 +91,7 @@ require __DIR__ . '/includes/header.php';
                     'minlength' => PASSWORD_MIN,
                 ]);
                 ?>
+                <?php renderAceptaPolitica('registro-politica'); ?>
                 <button type="submit" class="btn btn--gold" style="width:100%">Registrarme</button>
             </form>
             <p class="login-foot">

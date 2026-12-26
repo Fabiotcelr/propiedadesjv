@@ -9,6 +9,7 @@ define('SITE_CITY', 'Medellín');
 define('SITE_EMAIL', 'javape1610@hotmail.com');
 define('SITE_PHONE', '+57 3113374321');
 define('SITE_PHONE_RAW', '573113374321'); // WhatsApp sin + ni espacios
+define('SITE_RESPONSABLE', 'Jaime Vargas Peña'); // responsable del tratamiento de datos
 define('SITE_ADDRESS', 'Medellín, Antioquia, Colombia');
 define('SITE_HOURS', 'Lunes a viernes: 8:00 a.m. – 5:00 p.m.');
 define('SITE_HOURS_CLOSED', 'Sábado y domingo: sin atención');

@@ -24,6 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Indica tu nombre y un correo válido.';
     } elseif (!telefonoPostEsValido()) {
         $error = 'Indica tu teléfono y el código de área.';
+    } elseif (!politicaAceptada()) {
+        $error = 'Debes autorizar el tratamiento de tus datos para continuar.';
     } elseif ($mensaje === '') {
         $error = 'Cuéntanos en qué podemos ayudarte.';
     } else {
@@ -110,6 +112,7 @@ require __DIR__ . '/includes/header.php';
                         <label for="mensaje">Mensaje *</label>
                         <textarea id="mensaje" name="mensaje" required placeholder="Cuéntanos qué buscas…"><?= e($_POST['mensaje'] ?? '') ?></textarea>
                     </div>
+                    <?php renderAceptaPolitica('contacto-politica'); ?>
                     <button type="submit" class="btn btn--gold" style="width:100%">Enviar mensaje</button>
                 </form>
             <?php endif; ?>

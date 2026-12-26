@@ -3,7 +3,7 @@
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/functions.php';
 
-$urls = ['', 'propiedades.php', 'servicios.php', 'nosotros.php', 'contacto.php'];
+$urls = ['', 'propiedades.php', 'servicios.php', 'nosotros.php', 'contacto.php', 'privacidad.php'];
 try {
     $res = $conn->query('SELECT id FROM propiedades WHERE ' . activoWhere() . ' ORDER BY id DESC LIMIT 5000');
     while ($row = $res->fetch_assoc()) {
