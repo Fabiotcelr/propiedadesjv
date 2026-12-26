@@ -238,7 +238,7 @@ $valuesWhite = $hayArriendo ? ($destacadas === []) : ($destacadas !== []);
             </article>
             <article class="value-card">
                 <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <h3>Más de 12 años</h3>
+                <h3>Más de 10 años</h3>
                 <p>Experiencia en Medellín y el Valle de Aburrá acompañando familias e inversionistas en compra, venta y arriendo.</p>
             </article>
             <article class="value-card">
