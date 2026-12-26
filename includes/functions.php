@@ -813,7 +813,14 @@ function telefonoPostEsValido(?array $post = null): bool
     $post = $post ?? $_POST;
     $num = preg_replace('/\D/', '', (string) ($post['telefono'] ?? '')) ?? '';
 
-    return strlen($num) >= 7;
+    // Cantidad de dígitos válida según el país: [mínimo, máximo]
+    $largos = [
+        '+57' => [10, 10], '+1' => [10, 10], '+52' => [10, 10], '+34' => [9, 9], '+51' => [9, 9],
+        '+593' => [8, 9], '+58' => [10, 10], '+54' => [10, 11], '+56' => [9, 9], '+507' => [7, 8],
+    ];
+    [$min, $max] = $largos[normalizarCodigoPais($post['codigo_pais'] ?? '+57')] ?? [7, 12];
+
+    return strlen($num) >= $min && strlen($num) <= $max;
 }
 
 function renderSelectCodigoPais(string $id, string $selected = '+57'): void
@@ -1163,6 +1170,9 @@ function guardarConsultaPropiedad(mysqli $conn, array $data): bool
             $data[$campo] = mb_substr((string) $data[$campo], 0, $max);
         }
     }
+    if (!antispamFormularioValido() || antispamEsSpam((string) $data['nombre'], (string) ($data['mensaje'] ?? ''))) {
+        return false;
+    }
     if (!seguridadPermitirContacto($conn)) {
         return false;
     }
@@ -1235,6 +1245,9 @@ function guardarContacto(mysqli $conn, array $data): bool
         if (isset($data[$campo])) {
             $data[$campo] = mb_substr((string) $data[$campo], 0, $max);
         }
+    }
+    if (!antispamFormularioValido() || antispamEsSpam((string) $data['nombre'], (string) ($data['mensaje'] ?? ''))) {
+        return false;
     }
     if (!seguridadPermitirContacto($conn)) {
         return false;

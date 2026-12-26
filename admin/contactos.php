@@ -10,7 +10,14 @@ $GLOBALS['admin_leads'] = true;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && adminVerifyCsrf()) {
     $id = (int) ($_POST['id'] ?? 0);
-    if ($id > 0 && adminMarcarContactoLeido($conn, $id)) {
+    $action = $_POST['action'] ?? '';
+    if ($action !== '' && !adminEsAdmin()) {
+        $error = 'Solo un administrador puede eliminar registros.';
+    } elseif ($action === 'eliminar') {
+        $mensaje = adminEliminarLeads($conn, 'contactos', [$id]) . ' registro eliminado.';
+    } elseif ($action === 'eliminar_spam') {
+        $mensaje = adminEliminarLeads($conn, 'contactos', adminIdsSpam(adminListarContactos($conn))) . ' registro(s) de spam eliminados.';
+    } elseif ($id > 0 && adminMarcarContactoLeido($conn, $id)) {
         $mensaje = 'Mensaje marcado como leído.';
     } else {
         $error = 'No se pudo actualizar. ¿Existe la tabla contactos?';
@@ -24,6 +31,7 @@ try {
     $error = 'Ejecuta database/tablas_adicionales.sql para crear la tabla contactos.';
 }
 
+$idsSpam = adminIdsSpam($contactos);
 $conteoTodos = count($contactos);
 $conteoLlamar = 0;
 $conteoHablar = 0;
@@ -45,6 +53,14 @@ require __DIR__ . '/includes/layout-header.php';
     </div>
 </div>
 
+<?php if ($idsSpam !== [] && adminEsAdmin()): ?>
+    <form method="post" class="alert alert--warn" onsubmit="return confirm('¿Eliminar definitivamente los registros marcados como Spam?')">
+        <input type="hidden" name="csrf" value="<?= e(adminCsrfToken()) ?>">
+        <input type="hidden" name="action" value="eliminar_spam">
+        <strong><?= count($idsSpam) ?></strong> registro(s) parecen spam.
+        <button type="submit" class="btn btn--danger btn--sm">Eliminar spam</button>
+    </form>
+<?php endif; ?>
 <?php if ($mensaje): ?><div class="alert alert--ok"><?= e($mensaje) ?></div><?php endif; ?>
 <?php if ($error): ?><div class="alert alert--err"><?= e($error) ?></div><?php endif; ?>
 
@@ -85,6 +101,7 @@ require __DIR__ . '/includes/layout-header.php';
                     <tr class="<?= $leido ? 'is-read' : 'is-new' ?>" data-tipo-accion="<?= e($tipoAccion) ?>">
                         <td data-filter-value="<?= e($c['nombre'] . ' ' . ($c['telefono'] ?? '')) ?>">
                             <strong><?= e($c['nombre']) ?></strong>
+                            <?php if (in_array((int) $c['id'], $idsSpam, true)): ?><span class="status status--off">Spam</span><?php endif; ?>
                             <?php if (!empty($c['telefono'])): ?>
                                 <small><?= e($c['telefono']) ?></small>
                             <?php endif; ?>

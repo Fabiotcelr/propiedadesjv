@@ -15,7 +15,6 @@
     var msgEl = document.getElementById('lead-drawer-mensaje');
     var idEl = document.getElementById('lead-drawer-id');
     var submitBtn = document.getElementById('lead-drawer-submit');
-    var formEl = document.getElementById('lead-drawer-form');
     var actionBtn = document.getElementById('lead-drawer-action');
 
     function setText(el, value) {
@@ -79,8 +78,8 @@
             idEl.value = btn.getAttribute('data-lead-id') || '';
         }
         var done = btn.getAttribute('data-lead-done') === '1';
-        if (formEl) {
-            formEl.hidden = done;
+        if (submitBtn) {
+            submitBtn.style.display = done ? 'none' : '';
         }
         if (submitBtn && btn.getAttribute('data-lead-submit')) {
             submitBtn.textContent = btn.getAttribute('data-lead-submit');

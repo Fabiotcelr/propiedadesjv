@@ -42,6 +42,10 @@ $leadDrawerSubmit = $leadDrawerSubmit ?? 'Marcar leído';
                 <input type="hidden" name="csrf" value="<?= e(adminCsrfToken()) ?>">
                 <input type="hidden" name="id" id="lead-drawer-id" value="">
                 <button type="submit" class="btn btn--gold" id="lead-drawer-submit"><?= e($leadDrawerSubmit) ?></button>
+                <?php if (adminEsAdmin()): ?>
+                    <button type="submit" class="btn btn--danger" name="action" value="eliminar"
+                            onclick="return confirm('¿Eliminar este registro definitivamente?')">Eliminar</button>
+                <?php endif; ?>
             </form>
         </footer>
     </div>

@@ -13,6 +13,7 @@
         </header>
 
         <form id="form-contact-modal" class="modal-contact__form" novalidate>
+            <?php renderAntispam(); ?>
             <input type="hidden" name="propiedad_id" id="modal-propiedad-id" value="">
 
             <div class="modal-field">

@@ -83,6 +83,7 @@ require __DIR__ . '/includes/header.php';
                 <?php endif; ?>
 
                 <form method="post" action="contacto.php" novalidate>
+                    <?php renderAntispam(); ?>
                     <div class="form-field">
                         <label for="nombre">Nombre o nombre y apellido *</label>
                         <input type="text" id="nombre" name="nombre" required value="<?= e($_POST['nombre'] ?? '') ?>">

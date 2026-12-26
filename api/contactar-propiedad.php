@@ -20,7 +20,7 @@ $telefono = preg_replace('/[^\d\s-]/', '', trim($_POST['telefono'] ?? ''));
 $email = trim($_POST['email'] ?? '');
 $acepta = isset($_POST['acepta_politica']);
 
-if ($propiedadId <= 0 || $nombre === '' || $telefono === '' || $email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+if ($propiedadId <= 0 || $nombre === '' || !telefonoPostEsValido() || $email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     http_response_code(400);
     echo json_encode(['ok' => false, 'error' => 'Completa todos los campos correctamente.']);
     exit;

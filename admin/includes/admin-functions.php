@@ -221,6 +221,36 @@ function adminListarContactos(mysqli $conn): array
     return $items;
 }
 
+/** Borra registros de contacto por id. $tabla: contactos | consultas_propiedad */
+function adminEliminarLeads(mysqli $conn, string $tabla, array $ids): int
+{
+    if (!in_array($tabla, ['contactos', 'consultas_propiedad'], true)) {
+        return 0;
+    }
+    $borrados = 0;
+    $stmt = $conn->prepare("DELETE FROM `{$tabla}` WHERE id = ?");
+    foreach ($ids as $id) {
+        $id = (int) $id;
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+        $borrados += $stmt->affected_rows;
+    }
+    $stmt->close();
+
+    return $borrados;
+}
+
+/** @return int[] ids de los registros con contenido de spam */
+function adminIdsSpam(array $leads): array
+{
+    $spam = array_filter(
+        $leads,
+        static fn ($l) => antispamEsSpam((string) $l['nombre'], (string) ($l['mensaje'] ?? ''))
+    );
+
+    return array_map(static fn ($l) => (int) $l['id'], array_values($spam));
+}
+
 function adminMarcarContactoLeido(mysqli $conn, int $id): bool
 {
     $stmt = $conn->prepare('UPDATE contactos SET leido = 1 WHERE id = ?');

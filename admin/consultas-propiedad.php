@@ -10,7 +10,14 @@ $GLOBALS['admin_leads'] = true;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && adminVerifyCsrf()) {
     $id = (int) ($_POST['id'] ?? 0);
-    if ($id > 0 && adminMarcarConsultaContactada($conn, $id)) {
+    $action = $_POST['action'] ?? '';
+    if ($action !== '' && !adminEsAdmin()) {
+        $error = 'Solo un administrador puede eliminar registros.';
+    } elseif ($action === 'eliminar') {
+        $mensaje = adminEliminarLeads($conn, 'consultas_propiedad', [$id]) . ' registro eliminado.';
+    } elseif ($action === 'eliminar_spam') {
+        $mensaje = adminEliminarLeads($conn, 'consultas_propiedad', adminIdsSpam(adminListarConsultasPropiedad($conn))) . ' registro(s) de spam eliminados.';
+    } elseif ($id > 0 && adminMarcarConsultaContactada($conn, $id)) {
         $mensaje = 'Marcado como contactado.';
     } else {
         $error = 'No se pudo actualizar.';
@@ -18,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && adminVerifyCsrf()) {
 }
 
 $consultas = adminListarConsultasPropiedad($conn);
+$idsSpam = adminIdsSpam($consultas);
 if (empty($consultas) && !$error) {
     try {
         $conn->query('SELECT 1 FROM consultas_propiedad LIMIT 1');
@@ -36,6 +44,14 @@ require __DIR__ . '/includes/layout-header.php';
     </div>
 </div>
 
+<?php if ($idsSpam !== [] && adminEsAdmin()): ?>
+    <form method="post" class="alert alert--warn" onsubmit="return confirm('¿Eliminar definitivamente los registros marcados como Spam?')">
+        <input type="hidden" name="csrf" value="<?= e(adminCsrfToken()) ?>">
+        <input type="hidden" name="action" value="eliminar_spam">
+        <strong><?= count($idsSpam) ?></strong> registro(s) parecen spam.
+        <button type="submit" class="btn btn--danger btn--sm">Eliminar spam</button>
+    </form>
+<?php endif; ?>
 <?php if ($mensaje): ?><div class="alert alert--ok"><?= e($mensaje) ?></div><?php endif; ?>
 <?php if ($error): ?><div class="alert alert--err"><?= e($error) ?></div><?php endif; ?>
 
@@ -66,6 +82,7 @@ require __DIR__ . '/includes/layout-header.php';
                     <tr class="<?= $contactado ? 'is-read' : 'is-new' ?>">
                         <td data-filter-value="<?= e($c['nombre'] . ' ' . ($c['telefono'] ?? '')) ?>">
                             <strong><?= e($c['nombre']) ?></strong>
+                            <?php if (in_array((int) $c['id'], $idsSpam, true)): ?><span class="status status--off">Spam</span><?php endif; ?>
                             <?php if (!empty($c['telefono'])): ?>
                                 <small><?= e($c['telefono']) ?></small>
                             <?php endif; ?>

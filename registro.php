@@ -30,6 +30,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Indica tu teléfono y el código de área.';
     } elseif ($password !== $confirmar) {
         $error = 'La contraseña y la confirmación no coinciden.';
+    } elseif (!antispamFormularioValido() || antispamEsSpam($nombre)) {
+        $error = 'No pudimos validar el formulario. Inténtalo de nuevo.';
     } elseif (seguridadLimiteSuperado($conn, 'registro|' . seguridadIp(), REGISTRO_MAX_IP, REGISTRO_VENTANA)) {
         $error = 'Demasiados registros desde tu conexión. Intenta más tarde.';
     } else {
@@ -65,6 +67,7 @@ require __DIR__ . '/includes/header.php';
             <?php endif; ?>
 
             <form method="post" action="registro.php" novalidate>
+                <?php renderAntispam(); ?>
                 <div class="form-field">
                     <label for="nombre">Nombre o nombre y apellido *</label>
                     <input type="text" id="nombre" name="nombre" required autocomplete="name" value="<?= e($_POST['nombre'] ?? '') ?>">

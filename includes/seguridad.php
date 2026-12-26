@@ -200,6 +200,52 @@ function seguridadPermitirContacto(mysqli $conn): bool
     return true;
 }
 
+/** Clave privada del servidor para firmar los formularios. */
+function antispamFirma(int $momento): string
+{
+    $secreto = hash('sha256', 'formularios|' . getenv('DB_NAME') . '|' . getenv('DB_PASS'));
+
+    return hash_hmac('sha256', (string) $momento, $secreto);
+}
+
+/** Campos ocultos anti-bots: van dentro de cada formulario público. */
+function renderAntispam(): void
+{
+    $t = time();
+    echo '<input type="hidden" name="form_token" value="' . $t . '.' . antispamFirma($t) . '">'
+        . '<div style="position:absolute;left:-9999px" aria-hidden="true">'
+        . '<label>No llenar este campo <input type="text" name="confirma_dato" tabindex="-1" autocomplete="off"></label></div>';
+}
+
+/** ¿El formulario lo envió una persona desde nuestra página? */
+function antispamFormularioValido(): bool
+{
+    if (($_POST['confirma_dato'] ?? null) !== '') {
+        return false;
+    }
+    $partes = explode('.', is_string($_POST['form_token'] ?? null) ? $_POST['form_token'] : '', 2);
+    if (count($partes) !== 2 || !ctype_digit($partes[0]) || !hash_equals(antispamFirma((int) $partes[0]), $partes[1])) {
+        return false;
+    }
+    $edad = time() - (int) $partes[0];
+
+    return $edad >= 2 && $edad <= 86400;
+}
+
+/** Contenido típico de spam: enlaces en el nombre, HTML, varios enlaces externos o texto cirílico. */
+function antispamEsSpam(string $nombre, string $mensaje = ''): bool
+{
+    if (preg_match('~https?:|www\.|://|<[a-z/]|\[url~i', $nombre)) {
+        return true;
+    }
+    if (preg_match('~<a\s|\[url|\[link~i', $mensaje) || preg_match('/\p{Cyrillic}{3,}/u', $nombre . ' ' . $mensaje)) {
+        return true;
+    }
+    $externo = preg_replace('~https?://(www\.)?propiedadesjv\.com\S*~i', '', $mensaje) ?? $mensaje;
+
+    return preg_match_all('~https?://~i', $externo) >= 2;
+}
+
 /** Mensaje de error si la contraseña es débil; null si es válida. */
 function seguridadErrorPassword(string $password, string $email = ''): ?string
 {

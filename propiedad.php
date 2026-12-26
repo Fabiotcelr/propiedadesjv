@@ -245,6 +245,7 @@ require __DIR__ . '/includes/header.php';
                     <?php endif; ?>
                     <form method="post" class="form-card" style="padding:0;border:none">
                         <input type="hidden" name="contacto_propiedad" value="1">
+                        <?php renderAntispam(); ?>
                         <input type="hidden" name="propiedad_id" value="<?= (int) $p['id'] ?>">
                         <input type="hidden" name="tipo_accion" value="contactar">
                         <div class="form-field">

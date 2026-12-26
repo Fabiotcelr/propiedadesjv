@@ -22,6 +22,7 @@ if (!$ficha) {
         </div>
 
         <form id="form-ficha-contacto" class="modal-contact__form" novalidate>
+            <?php renderAntispam(); ?>
             <input type="hidden" name="propiedad_id" id="ficha-propiedad-id" value="<?= (int) $ficha['id'] ?>">
             <input type="hidden" name="tipo_accion" id="ficha-tipo-accion" value="contactar">
 

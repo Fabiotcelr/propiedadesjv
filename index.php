@@ -280,6 +280,7 @@ $valuesWhite = $hayArriendo ? ($destacadas === []) : ($destacadas !== []);
                     <?php endif; ?>
                     <form method="post" action="index.php#contacto" class="home-contact-form">
                         <input type="hidden" name="home_contacto" value="1">
+                        <?php renderAntispam(); ?>
                         <div class="form-field">
                             <label for="home-nombre">Nombre *</label>
                             <input type="text" id="home-nombre" name="nombre" required autocomplete="name" value="<?= e($_POST['nombre'] ?? '') ?>">
