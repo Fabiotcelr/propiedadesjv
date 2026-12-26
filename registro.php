@@ -30,9 +30,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Indica tu teléfono y el código de área.';
     } elseif ($password !== $confirmar) {
         $error = 'La contraseña y la confirmación no coinciden.';
-    } elseif (strlen($password) < 8) {
-        $error = 'La contraseña debe tener al menos 8 caracteres.';
+    } elseif (seguridadLimiteSuperado($conn, 'registro|' . seguridadIp(), REGISTRO_MAX_IP, REGISTRO_VENTANA)) {
+        $error = 'Demasiados registros desde tu conexión. Intenta más tarde.';
     } else {
+        seguridadRegistrarIntento($conn, 'registro|' . seguridadIp());
         $result = registrarUsuarioPublico($conn, $nombre, $email, $password, $telefono);
         if ($result['ok']) {
             iniciarSesionUsuario([
@@ -76,12 +77,12 @@ require __DIR__ . '/includes/header.php';
                 <?php
                 renderCampoPassword('password', 'password', 'Contraseña *', [
                     'autocomplete' => 'new-password',
-                    'minlength' => 8,
-                    'hint' => 'Mínimo 8 caracteres. Usa el ojo para verla.',
+                    'minlength' => PASSWORD_MIN,
+                    'hint' => 'Mínimo 10 caracteres, con letras y números. Usa el ojo para verla.',
                 ]);
                 renderCampoPassword('password_confirmar', 'password_confirmar', 'Confirmar contraseña *', [
                     'autocomplete' => 'new-password',
-                    'minlength' => 8,
+                    'minlength' => PASSWORD_MIN,
                 ]);
                 ?>
                 <button type="submit" class="btn btn--gold" style="width:100%">Registrarme</button>

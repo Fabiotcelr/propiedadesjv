@@ -225,9 +225,9 @@ $inv = static fn (string $f): string => adminInvalidClass($fieldErrors, $f);
                         <?php if ((int) $img['es_principal'] === 1): ?>
                             <span class="admin-thumb__badge">Portada</span>
                         <?php endif; ?>
-                        <a href="editar-propiedad.php?id=<?= (int) $propiedadId ?>&eliminar_imagen=<?= (int) $img['id'] ?>"
-                           class="admin-thumb__del"
-                           onclick="return confirm('¿Eliminar esta imagen?')">×</a>
+                        <button type="submit" form="form-eliminar-imagen" name="eliminar_imagen"
+                                value="<?= (int) $img['id'] ?>" class="admin-thumb__del"
+                                aria-label="Eliminar imagen">×</button>
                     </div>
                 <?php endforeach; ?>
             </div>

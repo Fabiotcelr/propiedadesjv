@@ -1158,6 +1158,14 @@ function tituloContactoModal(array $p): string
 
 function guardarConsultaPropiedad(mysqli $conn, array $data): bool
 {
+    foreach (['nombre' => 100, 'email' => 150, 'telefono' => 30, 'mensaje' => 3000] as $campo => $max) {
+        if (isset($data[$campo])) {
+            $data[$campo] = mb_substr((string) $data[$campo], 0, $max);
+        }
+    }
+    if (!seguridadPermitirContacto($conn)) {
+        return false;
+    }
     try {
         $stmt = $conn->prepare(
             'INSERT INTO consultas_propiedad
@@ -1223,6 +1231,14 @@ function asegurarColumnaTipoAccion(mysqli $conn): void
 /** Guarda mensaje en tabla contactos (contacto.php / propiedad.php) */
 function guardarContacto(mysqli $conn, array $data): bool
 {
+    foreach (['nombre' => 100, 'email' => 150, 'telefono' => 30, 'mensaje' => 3000] as $campo => $max) {
+        if (isset($data[$campo])) {
+            $data[$campo] = mb_substr((string) $data[$campo], 0, $max);
+        }
+    }
+    if (!seguridadPermitirContacto($conn)) {
+        return false;
+    }
     asegurarColumnaTipoAccion($conn);
     $propiedadId = $data['propiedad_id'] ?? null;
     $tipoAccion = normalizarTipoAccion($data['tipo_accion'] ?? 'contactar');

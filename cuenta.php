@@ -64,7 +64,7 @@ try {
     $favoritos = listarPropiedadesFavoritas($conn, (int) $usuario['id']);
     $totalFavoritos = count($favoritos);
 } catch (Throwable $e) {
-    $favoritosError = 'No se pudo cargar favoritos. Ejecuta database/add_favoritos.sql en MySQL.';
+    $favoritosError = 'No se pudo cargar favoritos.';
 }
 
 $primerNombre = trim(explode(' ', (string) $usuario['nombre'])[0] ?? '');
@@ -152,12 +152,12 @@ require __DIR__ . '/includes/header.php';
                         ]);
                         renderCampoPassword('password_nueva', 'password_nueva', 'Nueva contraseña', [
                             'autocomplete' => 'new-password',
-                            'minlength' => 8,
-                            'hint' => 'Mínimo 8 caracteres.',
+                            'minlength' => PASSWORD_MIN,
+                            'hint' => 'Mínimo 10 caracteres, con letras y números.',
                         ]);
                         renderCampoPassword('password_confirmar', 'password_confirmar', 'Confirmar nueva contraseña', [
                             'autocomplete' => 'new-password',
-                            'minlength' => 8,
+                            'minlength' => PASSWORD_MIN,
                         ]);
                         ?>
                         <button type="submit" class="btn btn--navy" style="width:100%">Guardar contraseña</button>

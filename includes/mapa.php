@@ -210,8 +210,8 @@ function mapaAdminFooterScripts(): void
         return;
     }
     ?>
-    <link rel="stylesheet" href="<?= e(mapaLeafletCdnCss()) ?>" crossorigin="">
-    <script src="<?= e(mapaLeafletCdnJs()) ?>" crossorigin=""></script>
+    <link rel="stylesheet" href="<?= e(mapaLeafletCdnCss()) ?>" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <script src="<?= e(mapaLeafletCdnJs()) ?>" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="../assets/js/admin-mapa.js" defer></script>
     <?php
 }
@@ -222,8 +222,8 @@ function mapaPublicoFooterScripts(): void
         return;
     }
     ?>
-    <link rel="stylesheet" href="<?= e(mapaLeafletCdnCss()) ?>" crossorigin="">
-    <script src="<?= e(mapaLeafletCdnJs()) ?>" crossorigin=""></script>
+    <link rel="stylesheet" href="<?= e(mapaLeafletCdnCss()) ?>" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+    <script src="<?= e(mapaLeafletCdnJs()) ?>" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="<?= ASSETS ?>/js/propiedad-mapa.js" defer></script>
     <?php
 }

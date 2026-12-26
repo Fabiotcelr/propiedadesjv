@@ -606,7 +606,7 @@ function adminSubirImagenes(mysqli $conn, int $propiedadId, array $files): array
 
         $tmp = $files['tmp_name'][$i];
         $mime = mime_content_type($tmp) ?: '';
-        if (!in_array($mime, $permitidos, true)) {
+        if (!in_array($mime, $permitidos, true) || @getimagesize($tmp) === false) {
             $errores[] = "Formato no permitido: $nombre (usa JPG, PNG o WebP)";
             continue;
         }
@@ -775,8 +775,8 @@ function adminSubirBanner(mysqli $conn, array $file, ?string $titulo, ?string $s
     }
 
     $permitidos = ['image/jpeg', 'image/png', 'image/webp'];
-    $mime = mime_content_type($file['tmp_name']) ?: ($file['type'] ?? '');
-    if (!in_array($mime, $permitidos, true)) {
+    $mime = mime_content_type($file['tmp_name']) ?: '';
+    if (!in_array($mime, $permitidos, true) || @getimagesize($file['tmp_name']) === false) {
         return ['ok' => false, 'error' => 'Formato no permitido. Usa JPG, PNG o WebP.'];
     }
 

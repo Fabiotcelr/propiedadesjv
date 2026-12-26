@@ -12,6 +12,16 @@
 </IfModule>
 
 # ---------------------------------------------------------------------------
+# Carpetas internas, archivos ocultos y PHP dentro de uploads: sin acceso web
+# ---------------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+    RewriteRule ^(config|includes|database|scripts|data|admin/includes)(/|$) - [F,L,NC]
+    RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+    RewriteRule \.(sql|md|log|bak|old|zip|ini|sh)$ - [F,L,NC]
+    RewriteRule ^uploads/.*\.(php[0-9]*|phtml|phar|pht|cgi|pl|py|sh|html?|svg)(\.|$) - [F,L,NC]
+</IfModule>
+
+# ---------------------------------------------------------------------------
 # Sin listado de directorios
 # ---------------------------------------------------------------------------
 Options -Indexes
@@ -33,6 +43,8 @@ Options -Indexes
 # /admin — no indexar (bots / buscadores vía X-Robots-Tag)
 # ---------------------------------------------------------------------------
 <IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header unset X-Powered-By
     SetEnvIf Request_URI "(^|/)admin(/|$|\.)" admin_area
     Header set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet" env=admin_area
 </IfModule>

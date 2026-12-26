@@ -46,7 +46,7 @@ $ok = guardarContacto($conn, [
 
 if (!$ok) {
     http_response_code(500);
-    echo json_encode(['ok' => false, 'error' => 'No se pudo guardar. Revisa la tabla contactos.']);
+    echo json_encode(['ok' => false, 'error' => 'No se pudo enviar. Intenta por WhatsApp o más tarde.']);
     exit;
 }
 

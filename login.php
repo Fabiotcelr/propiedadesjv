@@ -39,8 +39,17 @@ if ($email === '' || $password === '') {
     $error = 'Completa el correo y la contraseña.';
 } else {
     try {
+        if (seguridadLoginBloqueado($conn, $email)) {
+            $_SESSION['login_error'] = 'Demasiados intentos fallidos. Espera 15 minutos y vuelve a intentar.';
+            header('Location: index.php?login=1');
+            exit;
+        }
         $user = autenticar_usuario($conn, $email, $password);
+        if ($user) {
+            seguridadLoginCorrecto($conn, $email);
+        }
         if (!$user) {
+            seguridadLoginFallido($conn, $email);
             $error = 'Credenciales incorrectas. Verifica tu correo y contraseña.';
         } elseif (usuarioPuedeAccederPanel($user)) {
             iniciarSesionPanel($user);

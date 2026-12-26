@@ -15,8 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 $propiedadId = (int) ($_POST['propiedad_id'] ?? 0);
 $nombre = trim($_POST['nombre'] ?? '');
-$codigo = trim($_POST['codigo_pais'] ?? '+57');
-$telefono = trim($_POST['telefono'] ?? '');
+$codigo = normalizarCodigoPais($_POST['codigo_pais'] ?? '+57');
+$telefono = preg_replace('/[^\d\s-]/', '', trim($_POST['telefono'] ?? ''));
 $email = trim($_POST['email'] ?? '');
 $acepta = isset($_POST['acepta_politica']);
 
@@ -65,7 +65,7 @@ $ok = guardarConsultaPropiedad($conn, [
 
 if (!$ok) {
     http_response_code(500);
-    echo json_encode(['ok' => false, 'error' => 'No se pudo guardar. Ejecuta database/consultas_propiedad.sql']);
+    echo json_encode(['ok' => false, 'error' => 'No se pudo enviar. Intenta por WhatsApp o más tarde.']);
     exit;
 }
 

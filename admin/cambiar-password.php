@@ -47,12 +47,12 @@ require __DIR__ . '/includes/layout-header.php';
         </div>
         <div class="form-field">
             <label for="password_nueva">Nueva contraseña *</label>
-            <input type="password" id="password_nueva" name="password_nueva" required minlength="8" autocomplete="new-password">
-            <p class="admin-hint">Mínimo 8 caracteres.</p>
+            <input type="password" id="password_nueva" name="password_nueva" required minlength="<?= PASSWORD_MIN ?>" autocomplete="new-password">
+            <p class="admin-hint">Mínimo 10 caracteres, con letras y números.</p>
         </div>
         <div class="form-field">
             <label for="password_confirmar">Confirmar nueva contraseña *</label>
-            <input type="password" id="password_confirmar" name="password_confirmar" required minlength="8" autocomplete="new-password">
+            <input type="password" id="password_confirmar" name="password_confirmar" required minlength="<?= PASSWORD_MIN ?>" autocomplete="new-password">
         </div>
         <button type="submit" class="btn btn--gold" style="margin-top:0.5rem">Actualizar contraseña</button>
     </form>

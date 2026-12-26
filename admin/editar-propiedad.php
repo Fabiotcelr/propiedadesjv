@@ -23,8 +23,10 @@ $pageTitle = 'Editar propiedad';
 $navActive = 'propiedades';
 $mensaje = isset($_GET['creada']) ? 'Propiedad creada correctamente.' : null;
 
-if (isset($_GET['eliminar_imagen'])) {
-    adminEliminarImagen($conn, (int) $_GET['eliminar_imagen'], $id);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['eliminar_imagen'])) {
+    if (adminVerifyCsrf()) {
+        adminEliminarImagen($conn, (int) $_POST['eliminar_imagen'], $id);
+    }
     header('Location: editar-propiedad.php?id=' . $id);
     exit;
 }
@@ -109,6 +111,10 @@ require __DIR__ . '/includes/layout-header.php';
         <button type="submit" class="btn btn--gold">Guardar cambios</button>
         <a href="propiedades.php" class="btn btn--ghost">Volver al listado</a>
     </div>
+</form>
+
+<form method="post" id="form-eliminar-imagen" onsubmit="return confirm('¿Eliminar esta imagen?')">
+    <input type="hidden" name="csrf" value="<?= e(adminCsrfToken()) ?>">
 </form>
 
 <?php require __DIR__ . '/includes/layout-footer.php'; ?>

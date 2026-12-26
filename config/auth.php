@@ -30,10 +30,13 @@ function autenticar_usuario(mysqli $conn, string $email, string $password): ?arr
     $user = $result->fetch_assoc();
     $stmt->close();
 
-    if (!$user || !password_verify($password, $user['password'])) {
+    // Con correo inexistente se verifica igual un hash, para no revelar por tiempo qué cuentas existen.
+    $hash = $user['password'] ?? '$2y$10$DYfTzs.qyqEiKp/JGuvKX.w6ZNzO.lIkujnB9i3RFsuxKr1ITbMLe';
+    if (!password_verify($password, (string) $hash) || !$user) {
         return null;
     }
 
+    $user['password_huella'] = hash('sha256', (string) $user['password']);
     unset($user['password']);
 
     if (!isset($user['rol'])) {
@@ -144,8 +147,8 @@ function registrarUsuarioPublico(mysqli $conn, string $nombre, string $email, st
     if ($telefono === '' || strlen($digitos) < 7) {
         return ['ok' => false, 'error' => 'Indica un número telefónico válido.'];
     }
-    if (strlen($password) < 8) {
-        return ['ok' => false, 'error' => 'La contraseña debe tener al menos 8 caracteres.'];
+    if (($errorPassword = seguridadErrorPassword($password, $email)) !== null) {
+        return ['ok' => false, 'error' => $errorPassword];
     }
     if (usuarioEmailExiste($conn, $email)) {
         return ['ok' => false, 'error' => 'Ese correo ya está registrado.'];
@@ -183,14 +186,11 @@ function registrarUsuarioPublico(mysqli $conn, string $nombre, string $email, st
  */
 function cambiarPasswordUsuario(mysqli $conn, int $userId, string $actual, string $nueva, string $confirmar): array
 {
-    if (strlen($nueva) < 8) {
-        return ['ok' => false, 'error' => 'La nueva contraseña debe tener al menos 8 caracteres.'];
-    }
     if ($nueva !== $confirmar) {
         return ['ok' => false, 'error' => 'La nueva contraseña y la confirmación no coinciden.'];
     }
 
-    $stmt = $conn->prepare('SELECT password FROM usuarios WHERE id = ? LIMIT 1');
+    $stmt = $conn->prepare('SELECT password, email FROM usuarios WHERE id = ? LIMIT 1');
     if ($stmt === false) {
         return ['ok' => false, 'error' => 'No se pudo verificar la contraseña actual.'];
     }
@@ -199,7 +199,16 @@ function cambiarPasswordUsuario(mysqli $conn, int $userId, string $actual, strin
     $row = $stmt->get_result()->fetch_assoc();
     $stmt->close();
 
+    if (($errorPassword = seguridadErrorPassword($nueva, (string) ($row['email'] ?? ''))) !== null) {
+        return ['ok' => false, 'error' => $errorPassword];
+    }
+    $clave = 'password|' . $userId;
+    if (seguridadLimiteSuperado($conn, $clave, LOGIN_MAX_CUENTA, LOGIN_VENTANA)) {
+        return ['ok' => false, 'error' => 'Demasiados intentos. Espera 15 minutos.'];
+    }
     if (!$row || !password_verify($actual, $row['password'])) {
+        seguridadRegistrarIntento($conn, $clave);
+
         return ['ok' => false, 'error' => 'La contraseña actual no es correcta.'];
     }
 
@@ -211,6 +220,11 @@ function cambiarPasswordUsuario(mysqli $conn, int $userId, string $actual, strin
     $upd->bind_param('si', $hash, $userId);
     $ok = $upd->execute();
     $upd->close();
+    if ($ok) {
+        // Mantiene esta sesión y cierra las abiertas en otros dispositivos.
+        session_regenerate_id(true);
+        $_SESSION['password_huella'] = hash('sha256', $hash);
+    }
 
     return $ok ? ['ok' => true] : ['ok' => false, 'error' => 'No se pudo guardar la nueva contraseña.'];
 }
