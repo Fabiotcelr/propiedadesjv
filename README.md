@@ -1,4 +1,4 @@
-# Inmobiliaria JV
+# Propiedades JV
 
 ## Login de administración (MySQL)
 

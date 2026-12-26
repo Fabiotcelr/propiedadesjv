@@ -1,8 +1,8 @@
 <?php
 
-/** Configuración global — Inmobiliaria JV (inmobijv.com) */
+/** Configuración global — Propiedades JV (propiedadesjv.com) */
 
-define('SITE_NAME', 'InmobiliariaJV');
+define('SITE_NAME', 'Propiedades JV');
 define('SITE_TAGLINE', 'Tu propiedad ideal en Colombia');
 define('SITE_CITY', 'Medellín');
 define('SITE_EMAIL', 'javape1610@hotmail.com');

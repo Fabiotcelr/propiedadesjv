@@ -9,7 +9,7 @@ require_once __DIR__ . '/data/colombia.php';
 $pageTitle = 'Inicio';
 $navActive = '';
 $bodyClass = 'page-home';
-$pageDescription = 'Compra, vende o arrienda con Inmobiliaria JV. Casas, apartamentos y locales en las mejores zonas de Colombia.';
+$pageDescription = 'Compra, vende o arrienda con Propiedades JV. Casas, apartamentos y locales en las mejores zonas de Colombia.';
 
 $destacadas = [];
 $enVenta = [];
@@ -226,7 +226,7 @@ $valuesWhite = $hayArriendo ? ($destacadas === []) : ($destacadas !== []);
 <section class="section<?= $valuesWhite ? ' section--white' : '' ?>" id="por-que">
     <div class="container">
         <header class="section-head section-head--center">
-            <span class="section-eyebrow">Inmobiliaria JV</span>
+            <span class="section-eyebrow">Propiedades JV</span>
             <h2 class="section-title">¿Por qué elegirnos?</h2>
             <p class="section-desc">Un equipo pequeño, independiente y obsesionado con el detalle. Te acompañamos sin presión y con números claros.</p>
         </header>
@@ -262,7 +262,7 @@ $valuesWhite = $hayArriendo ? ($destacadas === []) : ($destacadas !== []);
                 <span class="section-eyebrow">Hablemos</span>
                 <h2 class="section-title">¿Listo para dar el siguiente paso?</h2>
                 <p>Déjanos tus datos y te contactamos. También puedes escribirnos ahora mismo por WhatsApp.</p>
-                <a href="<?= e(whatsappLink(null, 'Hola, quiero agendar una cita con Inmobiliaria JV.')) ?>"
+                <a href="<?= e(whatsappLink(null, 'Hola, quiero agendar una cita con Propiedades JV.')) ?>"
                    class="btn btn--wa home-cta__wa"
                    target="_blank"
                    rel="noopener noreferrer">

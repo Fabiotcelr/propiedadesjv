@@ -27,19 +27,20 @@ if (function_exists('cargarFavoritosGlobales')) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="<?= e($pageDescription) ?>">
     <title><?= e($pageTitle) ?> — <?= e(SITE_NAME) ?></title>
-    <link rel="icon" href="/favicon.ico">
-    <link rel="apple-touch-icon" href="/favicon.ico">
+    <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+    <link rel="icon" href="/assets/img/logo.svg?v=2" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= ASSETS ?>/css/style.css">
+    <link rel="stylesheet" href="<?= ASSETS ?>/css/style.css?v=<?= (int) @filemtime(__DIR__ . '/../assets/css/style.css') ?>">
 </head>
 <body class="<?= e($bodyClass ?? '') ?>" data-logged-in="<?= $usuarioWeb ? '1' : '0' ?>">
     <header class="site-header<?= $isHome ? ' site-header--home' : ' site-header--solid' ?>" id="site-header">
         <div class="container header-inner">
             <a href="index.php" class="logo" aria-label="<?= e(SITE_NAME) ?> — Inicio">
-                <span class="logo__mark">JV</span>
-                <span class="logo__text">Inmobiliaria</span>
+                <img class="logo__mark" src="<?= ASSETS ?>/img/logo.svg" alt="" width="44" height="44">
+                <span class="logo__text"><?= e(SITE_NAME) ?></span>
             </a>
             <nav class="site-nav" id="site-nav" aria-label="Principal">
                 <a href="propiedades.php" class="<?= $navActive === 'propiedades' ? 'is-active' : '' ?>">Propiedades</a>

@@ -15,12 +15,15 @@ $adminRolEtiqueta = adminEtiquetaRol($adminRol);
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+    <link rel="icon" href="/assets/img/logo.svg?v=2" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
     <link rel="stylesheet" href="../assets/css/admin.css">
 </head>
 <body class="admin-body">
     <aside class="admin-sidebar" id="admin-sidebar">
         <a href="dashboard.php" class="admin-sidebar__brand">
-            <span class="admin-sidebar__logo">JV</span>
+            <img class="admin-sidebar__logo" src="../assets/img/logo.svg" alt="" width="40" height="40">
             <span>Admin</span>
         </a>
         <nav class="admin-sidebar__nav">

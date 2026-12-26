@@ -2,7 +2,7 @@
 $pageTitle = 'Nosotros';
 $navActive = 'nosotros';
 $bodyClass = 'page-inner page-no-hero';
-$pageDescription = 'Conoce a Inmobiliaria JV: inmobiliaria independiente en Medellín con más de 12 años de experiencia.';
+$pageDescription = 'Conoce a Propiedades JV: inmobiliaria independiente en Medellín con más de 12 años de experiencia.';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/functions.php';
 require __DIR__ . '/includes/header.php';
@@ -11,11 +11,11 @@ require __DIR__ . '/includes/header.php';
 <section class="section">
     <div class="container split">
         <div class="split__media">
-            <img src="https://images.unsplash.com/photo-1600880292089-90a7e086ee0c?w=800&q=85" alt="Asesor inmobiliario Inmobiliaria JV" width="800" height="1000">
+            <img src="https://images.unsplash.com/photo-1600880292089-90a7e086ee0c?w=800&q=85" alt="Asesor inmobiliario Propiedades JV" width="800" height="1000">
         </div>
         <div class="split__content">
             <h2 class="section-title">Nacimos en Medellín para ponerle rostro al sector inmobiliario</h2>
-            <p>Inmobiliaria JV surge de una convicción simple: el mercado inmobiliario necesita menos ruido y más verdad. Llevamos más de una década acompañando familias e inversionistas en compras, ventas y arriendos en el Valle de Aburrá y otras ciudades.</p>
+            <p>Propiedades JV surge de una convicción simple: el mercado inmobiliario necesita menos ruido y más verdad. Llevamos más de una década acompañando familias e inversionistas en compras, ventas y arriendos en el Valle de Aburrá y otras ciudades.</p>
             <p>No somos una franquicia ni un call center. Conoces quién te atiende, tienes su WhatsApp y recibes respuestas honestas — aunque no sean las que querías escuchar.</p>
             <p>Nuestro catálogo digital se alimenta en tiempo real de nuestra base de datos: cada propiedad que ves en el sitio existe y está disponible para consulta.</p>
         </div>
@@ -73,7 +73,7 @@ require __DIR__ . '/includes/header.php';
                 <span class="timeline-year">2024</span>
                 <div>
                     <h3>Plataforma digital</h3>
-                    <p style="color:var(--text-muted)">Lanzamiento de inmobijv.com con catálogo conectado a MySQL en tiempo real.</p>
+                    <p style="color:var(--text-muted)">Lanzamiento de propiedadesjv.com con catálogo conectado a MySQL en tiempo real.</p>
                 </div>
             </div>
         </div>

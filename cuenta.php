@@ -16,7 +16,7 @@ if (!$usuario) {
 $pageTitle = 'Mi cuenta';
 $navActive = 'cuenta';
 $bodyClass = 'page-inner page-no-hero';
-$pageDescription = 'Tu cuenta de usuario en Inmobiliaria JV.';
+$pageDescription = 'Tu cuenta de usuario en Propiedades JV.';
 
 $email = (string) ($usuario['email'] ?? '');
 $telefono = (string) ($usuario['telefono'] ?? '');

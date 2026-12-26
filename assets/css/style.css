@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Inmobiliaria JV — Design system (inmobijv.com)
+   Propiedades JV — Design system (propiedadesjv.com)
    ========================================================================== */
 
 :root {
@@ -305,18 +305,12 @@ body.page-inner .site-header .nav-toggle span {
 .logo__mark {
     width: 44px;
     height: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--gold);
-    color: var(--navy-deep);
-    font-size: 0.95rem;
-    font-weight: 800;
-    border-radius: 12px;
+    flex-shrink: 0;
 }
 
 .logo__text {
-    font-size: 0.85rem;
+    font-size: 0.95rem;
+    white-space: nowrap;
     font-weight: 600;
     opacity: 0.9;
     letter-spacing: 0.02em;
@@ -1575,8 +1569,6 @@ body.page-inner .site-header .nav-toggle span {
 
 .footer-brand p { margin-top: 1rem; font-size: 0.9rem; max-width: 32ch; }
 
-.logo--footer .logo__mark { background: var(--gold); }
-
 .footer-title {
     font-family: var(--font-display);
     font-size: 0.85rem;
@@ -1617,6 +1609,11 @@ body.page-inner .site-header .nav-toggle span {
     justify-content: center;
     box-shadow: 0 6px 24px rgba(37, 211, 102, 0.45);
     transition: transform var(--ease);
+}
+
+/* Deja libre el texto legal bajo el botón flotante */
+@media (max-width: 768px) {
+    .footer-bottom { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)); }
 }
 
 .wa-float svg { width: 28px; height: 28px; }

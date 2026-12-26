@@ -1,5 +1,5 @@
 /**
- * Inmobiliaria JV — JS principal
+ * Propiedades JV — JS principal
  */
 (function () {
     'use strict';

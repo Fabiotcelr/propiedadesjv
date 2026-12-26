@@ -67,7 +67,7 @@ require __DIR__ . '/includes/header.php';
                 <h3>Horario</h3>
                 <p><?= e(SITE_HOURS) ?><br><?= e(SITE_HOURS_CLOSED) ?></p>
             </div>
-            <a href="<?= e(whatsappLink(null, 'Hola, quiero agendar una cita con Inmobiliaria JV.')) ?>" class="btn btn--wa" target="_blank" rel="noopener" style="width:auto;margin-top:1rem">Abrir WhatsApp</a>
+            <a href="<?= e(whatsappLink(null, 'Hola, quiero agendar una cita con Propiedades JV.')) ?>" class="btn btn--wa" target="_blank" rel="noopener" style="width:auto;margin-top:1rem">Abrir WhatsApp</a>
         </div>
 
         <div class="form-card">

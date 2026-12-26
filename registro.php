@@ -15,7 +15,7 @@ if (usuarioWebActual()) {
 $pageTitle = 'Registro';
 $navActive = '';
 $bodyClass = 'page-inner page-no-hero';
-$pageDescription = 'Crea tu cuenta de usuario en Inmobiliaria JV.';
+$pageDescription = 'Crea tu cuenta de usuario en Propiedades JV.';
 
 $error = null;
 

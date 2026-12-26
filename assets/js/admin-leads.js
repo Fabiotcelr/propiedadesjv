@@ -52,7 +52,7 @@
             actionBtn.className = 'btn btn--lead-action btn--lead-call';
             actionBtn.textContent = 'Llamar ahora';
         } else {
-            var msg = 'Hola ' + nombre + ', te escribimos de Inmobiliaria JV.';
+            var msg = 'Hola ' + nombre + ', te escribimos de Propiedades JV.';
             actionBtn.href = 'https://wa.me/' + digits + '?text=' + encodeURIComponent(msg);
             actionBtn.target = '_blank';
             actionBtn.rel = 'noopener';
