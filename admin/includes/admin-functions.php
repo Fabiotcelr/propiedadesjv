@@ -85,6 +85,12 @@ function adminGuardarSiteConfig(mysqli $conn, array $data): array
         $pares[$clave] = $url;
     }
 
+    return adminGuardarConfigPares($conn, $pares);
+}
+
+/** @param array<string,string> $pares @return array{ok:bool,error?:string} */
+function adminGuardarConfigPares(mysqli $conn, array $pares): array
+{
     try {
         $conn->query(
             'CREATE TABLE IF NOT EXISTS site_config (

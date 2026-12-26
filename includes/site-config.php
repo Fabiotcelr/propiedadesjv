@@ -68,6 +68,13 @@ function siteConfigCargar(mysqli $conn): void
         'contact_email' => defined('SITE_EMAIL') ? SITE_EMAIL : '',
         'contact_whatsapp' => defined('SITE_PHONE_RAW') ? SITE_PHONE_RAW : '',
         'contact_phone_display' => defined('SITE_PHONE') ? SITE_PHONE : '',
+        // Datos de la empresa que se imprimen en los contratos (panel → Contratos)
+        'contrato_nombre' => defined('SITE_NAME') ? SITE_NAME : '',
+        'contrato_representante' => defined('SITE_RESPONSABLE') ? SITE_RESPONSABLE : '',
+        'contrato_cedula' => '',
+        'contrato_nit' => '',
+        'contrato_direccion' => defined('SITE_ADDRESS') ? SITE_ADDRESS : '',
+        'contrato_matricula' => '',
     ] + array_fill_keys(array_keys(SITE_REDES), '');
 
     $config = $defaults;
