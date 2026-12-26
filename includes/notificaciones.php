@@ -34,7 +34,15 @@ function notificarNuevaConsulta(mysqli $conn, array $lead): void
             . ($propiedad !== '' ? ' por tu interés en ' . $propiedad : ' por tu consulta en nuestra web') . '.';
         $digitos = preg_replace('/\D+/', '', $telefono);
 
-        $filas = ['Nombre' => $nombre, 'Teléfono' => $telefono, 'Correo' => $email, 'Propiedad' => $propiedad];
+        $intereses = [
+            'compra' => 'Comprar', 'venta' => 'Vender', 'arriendo' => 'Arrendar',
+            'admin' => 'Administración de su propiedad', 'inversion' => 'Inversión', 'otro' => 'Otro', 'cita' => 'Agendar cita',
+        ];
+        $interes = $intereses[$lead['interes'] ?? ''] ?? '';
+        $filas = [
+            'Nombre' => $nombre, 'Teléfono' => $telefono, 'Correo' => $email,
+            'Interés' => $interes, 'Propiedad' => $propiedad,
+        ];
         $html = '<div style="font-family:Arial,sans-serif;max-width:560px;color:#1b2b4b">'
             . '<h2 style="margin:0 0 12px">' . ($llamar ? 'Un cliente pide que lo llames' : 'Nueva consulta en la web') . '</h2><table cellpadding="6">';
         foreach ($filas as $titulo => $valor) {

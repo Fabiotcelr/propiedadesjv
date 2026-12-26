@@ -101,6 +101,7 @@ require __DIR__ . '/includes/header.php';
                             <option value="compra"<?= ($_POST['interes'] ?? '') === 'compra' ? ' selected' : '' ?>>Comprar</option>
                             <option value="venta"<?= ($_POST['interes'] ?? '') === 'venta' ? ' selected' : '' ?>>Vender</option>
                             <option value="arriendo"<?= ($_POST['interes'] ?? '') === 'arriendo' ? ' selected' : '' ?>>Arrendar</option>
+                            <option value="admin"<?= ($_POST['interes'] ?? '') === 'admin' ? ' selected' : '' ?>>Administración de mi propiedad</option>
                             <option value="inversion"<?= ($_POST['interes'] ?? '') === 'inversion' ? ' selected' : '' ?>>Inversión</option>
                             <option value="otro"<?= ($_POST['interes'] ?? '') === 'otro' ? ' selected' : '' ?>>Otro</option>
                         </select>

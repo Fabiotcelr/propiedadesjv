@@ -2,7 +2,7 @@
 $pageTitle = 'Servicios';
 $navActive = 'servicios';
 $bodyClass = 'page-inner page-no-hero';
-$pageDescription = 'Compra, venta, arriendo, asesoría, avalúos e inversión inmobiliaria en Medellín y Colombia.';
+$pageDescription = 'Compra, venta, arriendo, administración de propiedades, asesoría, avalúos e inversión inmobiliaria en Medellín y Colombia.';
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/functions.php';
 require __DIR__ . '/includes/header.php';
@@ -22,6 +22,11 @@ $servicios = [
         'titulo' => 'Arriendo',
         'desc' => 'Gestión de arrendatarios, contratos claros y seguimiento durante toda la vigencia del arriendo.',
         'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/>',
+    ],
+    [
+        'titulo' => 'Administración',
+        'desc' => 'Nos encargamos del manejo general de tu propiedad para que no tengas que estar pendiente del día a día.',
+        'icon' => '<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5M3.75 21V5.25A2.25 2.25 0 016 3h6a2.25 2.25 0 012.25 2.25V21m0-11.25H18A2.25 2.25 0 0120.25 12v9M7.5 7.5h3m-3 4.5h3m-3 4.5h3"/>',
     ],
     [
         'titulo' => 'Asesoría',
@@ -49,6 +54,8 @@ $servicios = [
                     <svg class="service-card__icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><?= $s['icon'] ?></svg>
                     <h3><?= e($s['titulo']) ?></h3>
                     <p><?= e($s['desc']) ?></p>
+                    <a class="service-card__wa" target="_blank" rel="noopener"
+                       href="<?= e(whatsappLinkPublico('Hola, quiero información sobre el servicio de ' . $s['titulo'] . '.')) ?>">Consultar por WhatsApp →</a>
                 </article>
             <?php endforeach; ?>
         </div>

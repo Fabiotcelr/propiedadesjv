@@ -1595,6 +1595,9 @@ body.page-inner .site-header .nav-toggle span {
     text-align: center;
 }
 
+.service-card__wa { display: inline-block; margin-top: 1rem; font-size: 0.9rem; font-weight: 600; color: #128c4a; }
+.service-card__wa:hover { text-decoration: underline; }
+
 /* WhatsApp float */
 .wa-float {
     position: fixed;
