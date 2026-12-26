@@ -74,16 +74,34 @@ function notificarNuevaConsulta(mysqli $conn, array $lead): void
 }
 
 /** Enlace para que el cliente continúe la conversación por WhatsApp tras enviar un formulario. */
-function whatsappSeguimiento(string $nombre = '', string $propiedad = ''): string
+function whatsappSeguimiento(string $nombre = '', string $propiedad = '', string $consulta = ''): string
 {
     return whatsappLinkPublico(
         'Hola' . ($nombre !== '' ? ', soy ' . $nombre : '') . '. Acabo de enviar una consulta en la web'
         . ($propiedad !== '' ? ' sobre: ' . $propiedad : '') . '.'
+        . ($consulta !== '' ? "\n\n" . mb_substr($consulta, 0, 500) : '')
     );
 }
 
-function renderBotonSeguimiento(string $nombre = '', string $propiedad = ''): void
+/** Mensaje directo desde una propiedad: indica si es compra o arriendo, cuál es y su enlace. */
+function whatsappMensajePropiedad(array $p): string
+{
+    $interes = ($p['tipo'] ?? '') === 'arriendo' ? 'tomar en arriendo' : 'comprar';
+
+    return 'Hola, me interesa ' . $interes . ' esta propiedad:' . "\n"
+        . $p['titulo'] . ' — ' . ubicacionPropiedad($p)
+        . (!empty($p['codigo']) ? "\nCódigo: " . $p['codigo'] : '')
+        . "\n" . SITE_URL . '/propiedad.php?id=' . (int) $p['id'];
+}
+
+/** Mensaje de los enlaces generales (número del footer y botón flotante). */
+function whatsappMensajePagina(): string
+{
+    return (string) ($GLOBALS['whatsapp_mensaje'] ?? 'Hola, quiero información sobre los servicios de ' . SITE_NAME . '.');
+}
+
+function renderBotonSeguimiento(string $nombre = '', string $propiedad = '', string $consulta = ''): void
 {
     echo '<a class="btn btn--wa btn--seguimiento" target="_blank" rel="noopener" href="'
-        . e(whatsappSeguimiento($nombre, $propiedad)) . '">Continuar por WhatsApp</a>';
+        . e(whatsappSeguimiento($nombre, $propiedad, $consulta)) . '">Continuar por WhatsApp</a>';
 }

@@ -4,6 +4,7 @@
  */
 require_once __DIR__ . '/config/db.php';
 require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/web-session.php';
 require_once __DIR__ . '/data/colombia.php';
 
 $pageTitle = 'Inicio';
@@ -55,6 +56,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['home_contacto'])) {
             'tipo_accion' => 'contactar',
         ]);
         if ($ok) {
+            sesionWebIniciar();
+            $_SESSION['consulta_enviada'] = ['nombre' => $nombre, 'mensaje' => $mensaje];
             header('Location: index.php?contacto=ok#contacto');
             exit;
         }
@@ -274,7 +277,7 @@ $valuesWhite = $hayArriendo ? ($destacadas === []) : ($destacadas !== []);
             <div class="home-cta__form">
                 <?php if ($contactoOk): ?>
                     <div class="alert alert--success">Gracias. Recibimos tus datos y te contactaremos pronto.</div>
-                    <?php renderBotonSeguimiento(); ?>
+                    <?php renderBotonSeguimiento((string) ($_SESSION['consulta_enviada']['nombre'] ?? ''), '', (string) ($_SESSION['consulta_enviada']['mensaje'] ?? '')); ?>
                 <?php else: ?>
                     <?php if ($contactoError): ?>
                         <div class="alert alert--error"><?= e($contactoError) ?></div>

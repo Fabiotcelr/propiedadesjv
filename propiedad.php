@@ -65,7 +65,8 @@ if ($imagenesDb !== []) {
 $galeriaTotal = count($galeriaFotos);
 $GLOBALS['propiedad_galeria'] = true;
 $GLOBALS['propiedad_codigo_copy'] = !empty($p['codigo']);
-$waMsg = 'Hola, me interesa: ' . $p['titulo'] . ' — ' . ubicacionPropiedad($p);
+$waMsg = whatsappMensajePropiedad($p);
+$GLOBALS['whatsapp_mensaje'] = $waMsg; // también para el botón flotante y el número del footer
 $waUrl = whatsappLinkPublico($waMsg);
 
 // POST mini-formulario contacto en sidebar — conectar a email/CRM
@@ -241,7 +242,7 @@ require __DIR__ . '/includes/header.php';
 
                 <?php if ($formEnviado): ?>
                     <div class="alert alert--success">Mensaje recibido. Te contactaremos pronto.</div>
-                    <?php renderBotonSeguimiento($nombre, (string) $p['titulo']); ?>
+                    <?php renderBotonSeguimiento($nombre, (string) $p['titulo'], $mensaje); ?>
                 <?php else: ?>
                     <?php if ($formError): ?>
                         <div class="alert alert--error"><?= e($formError) ?></div>

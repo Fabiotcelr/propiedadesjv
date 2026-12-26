@@ -57,7 +57,7 @@ require __DIR__ . '/includes/header.php';
             </div>
             <div class="contact-info__item">
                 <h3>Teléfono / WhatsApp</h3>
-                <a href="<?= e(whatsappLink(null)) ?>" target="_blank" rel="noopener"><?= e(sitePhone()) ?></a>
+                <a href="<?= e(whatsappLinkPublico(whatsappMensajePagina())) ?>" target="_blank" rel="noopener"><?= e(sitePhone()) ?></a>
             </div>
             <div class="contact-info__item">
                 <h3>Ubicación</h3>
@@ -77,7 +77,7 @@ require __DIR__ . '/includes/header.php';
                 <div class="alert alert--success">
                     Gracias, <?= e($nombre) ?>. Recibimos tu mensaje y te responderemos pronto.
                 </div>
-                <?php renderBotonSeguimiento($nombre); ?>
+                <?php renderBotonSeguimiento($nombre, '', $mensaje); ?>
             <?php else: ?>
                 <?php if ($error): ?>
                     <div class="alert alert--error"><?= e($error) ?></div>
