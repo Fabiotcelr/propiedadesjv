@@ -28,6 +28,9 @@ try {
     $dbError = true;
 }
 
+if ($page > 1) {
+    $pageCanonical = 'propiedades.php?page=' . (int) $page;
+}
 require __DIR__ . '/includes/header.php';
 ?>
 

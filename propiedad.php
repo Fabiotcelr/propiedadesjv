@@ -35,7 +35,9 @@ if (!$p) {
 $pageTitle = $p['titulo'];
 $navActive = 'propiedades';
 $bodyClass = 'page-inner page-no-hero page-propiedad';
-$pageDescription = substr(strip_tags($p['descripcion'] ?? ''), 0, 160);
+$pageDescription = mb_substr(strip_tags($p['descripcion'] ?? ''), 0, 160);
+$pageCanonical = 'propiedad.php?id=' . $id;
+$pageImage = imagenPropiedad($p['foto_principal'] ?? null);
 
 $galeriaFotos = [];
 $imagenesDb = imagenesPropiedad($conn, $id);

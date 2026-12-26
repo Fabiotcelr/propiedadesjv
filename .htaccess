@@ -15,6 +15,7 @@
 # Carpetas internas, archivos ocultos y PHP dentro de uploads: sin acceso web
 # ---------------------------------------------------------------------------
 <IfModule mod_rewrite.c>
+    RewriteRule ^sitemap\.xml$ sitemap.php [L]
     RewriteRule ^(config|includes|database|scripts|data|admin/includes)(/|$) - [F,L,NC]
     RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
     RewriteRule \.(sql|md|log|bak|old|zip|ini|sh)$ - [F,L,NC]

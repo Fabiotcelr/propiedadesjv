@@ -12,6 +12,15 @@ $pageTitle = $pageTitle ?? SITE_NAME;
 $pageDescription = $pageDescription ?? 'Inmobiliaria independiente en Medellín. Compra, venta y arriendo con asesoría personalizada.';
 $navActive = $navActive ?? '';
 $bodyClass = $bodyClass ?? 'page-inner';
+$pageDescription = trim((string) preg_replace('/\s+/u', ' ', $pageDescription));
+$pageImage = $pageImage ?? 'assets/img/apple-touch-icon.png';
+if (!preg_match('~^https?://~', $pageImage)) {
+    $pageImage = SITE_URL . '/' . implode('/', array_map('rawurlencode', explode('/', ltrim($pageImage, '/'))));
+}
+$pageCanonical = SITE_URL . '/' . ($pageCanonical ?? basename((string) ($_SERVER['SCRIPT_NAME'] ?? '')));
+if ($bodyClass === 'page-home') {
+    $pageCanonical = SITE_URL . '/';
+}
 $isHome = ($bodyClass === 'page-home');
 $usuarioWeb = usuarioWebActual();
 $loginNext = urlencode(urlPaginaActual());
@@ -27,6 +36,18 @@ if (function_exists('cargarFavoritosGlobales')) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="description" content="<?= e($pageDescription) ?>">
     <title><?= e($pageTitle) ?> — <?= e(SITE_NAME) ?></title>
+<?php if (http_response_code() === 404): ?>
+    <meta name="robots" content="noindex">
+<?php else: ?>
+    <link rel="canonical" href="<?= e($pageCanonical) ?>">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="<?= e(SITE_NAME) ?>">
+    <meta property="og:locale" content="es_CO">
+    <meta property="og:title" content="<?= e($pageTitle) ?>">
+    <meta property="og:description" content="<?= e($pageDescription) ?>">
+    <meta property="og:url" content="<?= e($pageCanonical) ?>">
+    <meta property="og:image" content="<?= e($pageImage) ?>">
+<?php endif; ?>
     <link rel="icon" href="/favicon.ico?v=2" sizes="any">
     <link rel="icon" href="/assets/img/logo.svg?v=2" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png?v=2">
