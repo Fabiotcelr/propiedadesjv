@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/correo.php';
+
 /**
  * Avisa por correo de una nueva consulta, con botón para responder al cliente por WhatsApp.
  * Nunca lanza errores: la consulta ya está guardada en el panel aunque el correo falle.
@@ -61,21 +63,7 @@ function notificarNuevaConsulta(mysqli $conn, array $lead): void
         }
         $html .= '<p style="font-size:12px;color:#666">También queda guardada en el <a href="' . e(SITE_URL) . '/admin/dashboard.php">panel</a>.</p></div>';
 
-        $host = (string) parse_url(SITE_URL, PHP_URL_HOST);
-        $cabeceras = [
-            'From' => mb_encode_mimeheader(SITE_NAME, 'UTF-8') . ' <no-reply@' . $host . '>',
-            'MIME-Version' => '1.0',
-            'Content-Type' => 'text/html; charset=UTF-8',
-            'Content-Transfer-Encoding' => 'base64',
-        ];
-        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $cabeceras['Reply-To'] = $email;
-        }
-        $asunto = mb_encode_mimeheader(($llamar ? 'Llamar a ' : 'Nueva consulta: ') . $nombre, 'UTF-8', 'B', "\r\n");
-
-        if (!mail($destino, $asunto, chunk_split(base64_encode($html)), $cabeceras)) {
-            error_log('No se pudo enviar el aviso de nueva consulta.');
-        }
+        correoEnviar($destino, ($llamar ? 'Llamar a ' : 'Nueva consulta: ') . $nombre, $html, $email);
     } catch (Throwable $e) {
         error_log('Aviso de nueva consulta: ' . $e->getMessage());
     }

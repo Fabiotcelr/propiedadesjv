@@ -10,19 +10,30 @@ $error = null;
 $cfg = siteConfigValores();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && adminVerifyCsrf()) {
-    $result = adminGuardarSiteConfig($conn, $_POST);
-    if ($result['ok']) {
-        $mensaje = 'Configuración guardada. Los cambios ya se ven en la web pública.';
-        $cfg = siteConfigValores();
+    if (($_POST['action'] ?? '') === 'probar_correo') {
+        $prueba = correoEnviar(siteEmail(), 'Prueba de avisos de la web', '<p>Este es un correo de prueba enviado desde el panel de ' . e(SITE_NAME) . '.</p><p>Si lo lees, los avisos de consultas están llegando.</p>');
+        if ($prueba['ok'] && $prueba['via'] === 'smtp') {
+            $mensaje = 'El buzón envió la prueba a ' . siteEmail() . '. Revisa la bandeja de entrada y la de no deseado.';
+        } elseif (correoSmtpConfig() !== null) {
+            $error = 'El buzón del dominio no pudo enviar. ' . $prueba['error'];
+        } else {
+            $error = 'Falta configurar el buzón del dominio. La prueba salió por el servidor' . ($prueba['ok'] ? ', pero es probable que Hotmail no la reciba.' : ' y tampoco se pudo enviar.');
+        }
     } else {
-        $error = $result['error'] ?? 'No se pudo guardar.';
-        $cfg = [
-            'contact_email' => trim($_POST['contact_email'] ?? ''),
-            'contact_whatsapp' => preg_replace('/\D+/', '', (string) ($_POST['contact_whatsapp'] ?? '')),
-            'contact_phone_display' => trim($_POST['contact_phone_display'] ?? ''),
-        ];
-        foreach (SITE_REDES as $clave => $red) {
-            $cfg[$clave] = is_string($_POST[$clave] ?? null) ? trim($_POST[$clave]) : '';
+        $result = adminGuardarSiteConfig($conn, $_POST);
+        if ($result['ok']) {
+            $mensaje = 'Configuración guardada. Los cambios ya se ven en la web pública.';
+            $cfg = siteConfigValores();
+        } else {
+            $error = $result['error'] ?? 'No se pudo guardar.';
+            $cfg = [
+                'contact_email' => trim($_POST['contact_email'] ?? ''),
+                'contact_whatsapp' => preg_replace('/\D+/', '', (string) ($_POST['contact_whatsapp'] ?? '')),
+                'contact_phone_display' => trim($_POST['contact_phone_display'] ?? ''),
+            ];
+            foreach (SITE_REDES as $clave => $red) {
+                $cfg[$clave] = is_string($_POST[$clave] ?? null) ? trim($_POST[$clave]) : '';
+            }
         }
     }
 }
@@ -75,6 +86,22 @@ require __DIR__ . '/includes/layout-header.php';
         <div class="form-actions" style="margin-top:1rem">
             <button type="submit" class="btn btn--gold">Guardar configuración</button>
         </div>
+    </form>
+</div>
+
+<?php $buzon = correoSmtpConfig(); ?>
+<div class="admin-card" style="max-width:520px;margin-top:1.25rem">
+    <h2 class="admin-card__title">Avisos de consultas por correo</h2>
+    <p class="admin-hint">
+        Llegan a <strong><?= e(siteEmail()) ?></strong>.
+        <?= $buzon !== null
+            ? 'Se envían desde ' . e($buzon['usuario']) . '.'
+            : 'Falta configurar el buzón del dominio que los envía, por eso pueden no llegar.' ?>
+    </p>
+    <form method="post">
+        <input type="hidden" name="csrf" value="<?= e(adminCsrfToken()) ?>">
+        <input type="hidden" name="action" value="probar_correo">
+        <button type="submit" class="btn btn--navy">Enviar correo de prueba</button>
     </form>
 </div>
 
